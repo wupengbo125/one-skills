@@ -24,7 +24,6 @@ one-skills/
 ├── install-doubao-skill/    # 豆包环境专属技能安装/更新/删除（禁自动触发）：SKILL.md
 ├── one-wiki/                # 个人知识库：SKILL.md + references/{note,ingest,query,lint}.md + scripts/wiki.py
 ├── one-memory/     海马记忆仓记忆：SKILL.md references/{read-memory,write-memory,rules-memory}.md scripts/memory.py hooks/
-├── one-scrolls/             # 卷轴库：SKILL.md + references/{search,create}.md + scripts/scrolls.py + scrolls/（自带数据）
 ├── one-python-structure/    # Python 三件套规范（禁自动触发）：SKILL.md
 ├── one-plan/                # 写文件前列平铺计划等暗号（禁自动触发）：SKILL.md
 ├── one-summarise-plan/      # 平铺计划融合总结为覆盖式全量需求（禁自动触发）：SKILL.md
@@ -50,7 +49,6 @@ one-skills/
 
 - `~/onespace/github/one-llmwiki/`：wiki 数据。`raw/` 原始材料，`onewiki/` 编译知识库（summaries/concepts/entities 三层 + Obsidian 双链）。
 - `~/onespace/github/one-hippocampus/`：记忆中枢。`memory/<YYYY-MM>/<YYYY-MM-DD>.md` 每日流水、`personal/preferences.md` 偏好、`personal/profile.md` 画像。
-- `one-scrolls/scrolls/`：卷轴数据随本技能分发，`tech/`、`mindset/` 分类 + `index.md` 大纲。
 
 ## 3. 技能清单
 
@@ -59,7 +57,6 @@ one-skills/
 | install-doubao-skill | 仅显式调用 | 豆包环境专属技能安装/更新/删除：物理复制到 `/runtime/user_skills/` | 源仓库 `~/onespace/github/one-skills` |
 | one-wiki | 自动："记笔记/记到大本子/ingest/lint" | raw 记录、ingest 编译、query 检索、lint 巡检 | one-llmwiki 仓；"记笔记"禁用 one-memory |
 | one-memory | 自动："查记忆/查偏好" | 双轨记忆读写与检索 | one-hippocampus 仓 + 各项目 `onememory/` |
-| one-scrolls | 自动："查卷轴/避坑指南/封存卷轴" | 低频实操手册封存与检索 | 自带 scrolls/；个人笔记/记忆禁存这里 |
 | one-blueprint | 自动：蓝图维护/核对 | 维护项目唯一 `BLUEPRINT.md`（只写业务逻辑，不写 UI） | — |
 | one-code-wiki | 仅显式调用 | 分析仓库生成结构化完整 `CODE_WIKI.md`（架构/模块/依赖/运行方式） | — |
 | one-writing-skill | 仅显式调用 | 写或改 skill 的规矩（先答作者四问，再写正文，跑真实 prompt 验证） | references/{authoring,mechanics}.md |
@@ -80,11 +77,10 @@ one-skills/
 
 意图分流模式：SKILL.md 只做路由表，命中后 Agent 只读对应的一个 `references/*.md` 再执行。
 
-## 4. 检索 CLI（三脚本同构，函数式无类）
+## 4. 检索 CLI（现役两脚本 wiki.py / memory.py，函数式无类；scrolls.py 已随 one-scrolls 下线，下表第三列为历史记录）
 
 共同行为：无子命令/未识别命令处理、索引缺失或分词器过期时 search 自动全量重建、输出 Top-N 带 `【】` 高亮摘要与 BM25 评分。
 
-| | [wiki.py](file:///home/ctyun/onespace/github/one-skills/one-wiki/scripts/wiki.py) | [memory.py](file:///home/ctyun/onespace/github/one-skills/one-memory/scripts/memory.py) | [scrolls.py](file:///home/ctyun/onespace/github/one-skills/one-scrolls/scripts/scrolls.py) |
 | :-- | :-- | :-- | :-- |
 | 数据仓 | `ONE_LLMWIKI_DIR` 或向上查 `onewiki/` | `ONE_HIPPOCAMPUS_DIR` 或 `~/onespace/github/one-hippocampus` | `ONE_SCROLLS_DIR` 或脚本旁 `../scrolls` |
 | 表结构 | `docs_fts(path UNINDEXED, title, category, content)` + `file_meta(path, mtime)` | 7 列：`path/raw_title/raw_content UNINDEXED, title, category, content, anchor`；无 file_meta | 同 memory.py |
@@ -141,15 +137,14 @@ bash install-others.sh   # 第三方生态
 | :-- | :-- | :-- |
 | `ONE_LLMWIKI_DIR` | 向上查 onewiki/ | wiki.py |
 | `ONE_HIPPOCAMPUS_DIR` | `~/onespace/github/one-hippocampus` | memory.py |
-| `ONE_SCROLLS_DIR` | `<skill>/one-scrolls/scrolls` | scrolls.py |
 | `EBBIII_API_TOKEN` | 必填 | one-ebbiii |
 | `EBBIII_BASE_URL` | `http://localhost:3000` | one-ebbiii |
 
 ## 9. 事实陷阱（AI 必读）
 
-1. one-memory/README.md 过期：其中 `memory.py clean` 命令不存在；`commit-msg` 哈希校验钩子已废弃（install.sh 会删除它）；hippocampus 的 scrolls/ 层已独立为 one-scrolls。
+1. one-memory/README.md 过期：其中 `memory.py clean` 命令不存在；`commit-msg` 哈希校验钩子已废弃（install.sh 会删除它）；hippocampus 的 scrolls/ 层曾独立为 one-scrolls（已下线）。
 2. skills-lock.json 残留 4 个已删除技能：one-code-wiki、one-summarize-chat、one-take-notes、one-update-notes。
-3. 仓库根 `scrolls/.fts.db` 是改名遗留物（真实索引在 `one-scrolls/scrolls/.fts.db`），可删。
+3. one-scrolls 卷轴技能与 scrolls 数据已整体下线并迁入 IMA 笔记，仓库内不再保留。
 4. scrolls.py 的 `bm25` 只传 4 个权重而表有 7 列，title 无加权（memory.py 有 5.0）；如需加权改传 7 个。
 5. one-wiki/references/ingest.md 中 `[[ORCA_RICH_MD:...]]` 是平台替换残留，实际路径为 `onewiki/<topic>/index.md`。
 6. memory.py 与 scrolls.py 的 `resolve_rel_path/parse_entries/insert_entries/make_clean_snippet` 是同源复制（技能自包含设计，未抽公共包），改一处需同步另一处。
