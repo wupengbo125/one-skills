@@ -7,15 +7,11 @@ description: 大发财系统的 AI 入口。读宿主状态与任务池、决定
 
 线上 https://dafacai.wupengbo125.workers.dev 。脚本同目录 `dafacai.cjs`。
 
-## 凭证（不在本技能里）
+## 凭证
 
-token 是私有的，只存在 IMA 笔记《大发财系统接管》顶部。接管一台新机器时：
-
-1. 打开 IMA，找笔记《大发财系统接管》，读第一条 `AI token`
-2. 写入 `~/.config/dafacai/token`；地址写入 `~/.config/dafacai/base_url`
-3. 跑 `node dafacai.cjs state`，能读到等级即通
-
-本技能被复制传播时不带任何凭证。
+- token：`~/.config/dafacai/token`，48 位 hex
+- 接口地址：`~/.config/dafacai/base_url`
+- 本机缺任一个文件，直接问宿主补，不要自己编，也不要写进技能或笔记
 
 ## 命令
 
