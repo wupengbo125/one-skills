@@ -1,6 +1,6 @@
 ---
 name: one-implement
-description: "严格按照todo去实现。"
+description: "严格按照plan去实现。"
 disable-model-invocation: true
 
 ---
