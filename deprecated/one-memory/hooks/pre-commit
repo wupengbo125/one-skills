@@ -1,0 +1,78 @@
+#!/bin/bash
+# pre-commit: 强制代码改动与项目 onememory/ 随身记忆原子提交 + 海马摘要等号校验 + 摘要长度门禁（≤100 字）+ rules.md 规范门禁（≤100 字）
+# 对所有分支/所有提交生效（含人工终端）；人工自行 --no-verify 绕过
+
+NON_MEMORY=$(git diff --cached --name-only | grep -vE '^onememory/' | head -1)
+MEMORY=$(git diff --cached --name-only | grep -E '^onememory/' | head -1)
+
+if [ -n "$NON_MEMORY" ] && [ -z "$MEMORY" ]; then
+  echo "❌ 拒绝提交：检测到修改，但暂存区未包含 onememory/ 记忆沉淀！"
+  echo "   规程：参考技能 one-memory。"
+  exit 1
+fi
+
+# 海马记忆仓校验：本地 one-hippocampus 当日文件须含本项目同一句话的摘要
+# （查本地 clone 而非 gh api：豆包环境 gh 未登录会误报；钩子自动 pull 最新）
+# 多端并发：timeline 末行只要在海马仓本项目最近 5 条内即可，不强制必须是最后一条
+if [ -n "$NON_MEMORY" ]; then
+  # 强制 timeline 格式："- YYYY-MM-DD HH:MM [id] 摘要"。无时间即报错。
+  LOCAL=$(git show :onememory/timeline.md 2>/dev/null | tail -1)
+  if ! echo "$LOCAL" | grep -qE '^- [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} \[.+\] '; then
+    echo "❌ 拒绝提交：timeline.md 末行格式错误，须为「- 日期 时间 [会话ID] 摘要」。当前：$LOCAL"
+    exit 1
+  fi
+  LOCAL=$(echo "$LOCAL" | sed -E 's/^- [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} //')
+  # 摘要长度门禁：≤100 字，只写关键字（查历史时靠关键字定位，再进案卷看细节）
+  # 只卡我们这一条——海马仓那条靠等号校验天然同源，不必另查
+  SUMMARY=$(echo "$LOCAL" | sed -E 's/^\[.+\] //')
+  LEN=$(printf '%s' "$SUMMARY" | LC_ALL=C.UTF-8 wc -m)
+  if [ "$LEN" -gt 100 ]; then
+    echo "❌ 拒绝提交：摘要 $LEN 字，超 100 字上限。只写关键字，细节写进 onememory/tasks/<会话ID>.md"
+    exit 1
+  fi
+  # 自动拉海马仓最新，避免本地 clone 落后误判；15s 超时防网络卡死
+  timeout 15 git -C "$HOME/onespace/github/one-hippocampus" pull --ff-only --quiet 2>/dev/null
+  PULL_RC=$?
+  if [ "$PULL_RC" -eq 124 ]; then
+    echo "❌ 拒绝提交：海马仓 git pull 超时（15s）。请检查网络后重试。"
+    exit 1
+  elif [ "$PULL_RC" -ne 0 ]; then
+    echo "⚠️ 海马仓 git pull 失败（rc=$PULL_RC），改用本地 clone 校验"
+  fi
+  PROJ=$(git rev-parse --show-toplevel | sed "s|^$HOME|~|")
+  HIPPO_DAY="$HOME/onespace/github/one-hippocampus/memory/$(date +%Y-%m)/$(date +%Y-%m-%d).md"
+  # 重复 ID 检查：timeline 全文同 id 超过 1 行即报错
+  TL_ID=$(git show :onememory/timeline.md 2>/dev/null | grep -oE '\[[0-9a-f]{8}-[0-9a-f-]{27}\]|\[[a-z0-9-]+\]' | sort | uniq -d)
+  if [ -n "$TL_ID" ]; then
+    echo "❌ 拒绝提交：timeline.md 存在重复会话 ID：$TL_ID（同一 ID 只应有一行摘要，请合并）"
+    exit 1
+  fi
+  # 重复 ID 检查：海马仓本项目最近 5 条内同 id 出现多次即报错
+  HP_ID=$(grep -F "[$PROJ]" "$HIPPO_DAY" 2>/dev/null | tail -5 | grep -oE '\[[0-9a-f]{8}-[0-9a-f-]{27}\]|\[[a-z0-9-]+\]' | sort | uniq -d)
+  if [ -n "$HP_ID" ]; then
+    echo "❌ 拒绝提交：one-hippocampus 最近 5 条内重复会话 ID：$HP_ID（同一 ID 只应有一条摘要，请合并）"
+    exit 1
+  fi
+  if ! grep -F "[$PROJ]" "$HIPPO_DAY" 2>/dev/null | tail -5 | grep -qF "$LOCAL"; then
+    echo "❌ 拒绝提交：one-hippocampus 今日无 [$PROJ] 匹配记录（timeline 末行须在海马仓最近 5 条内）。先按 one-memory Step 3 落盘。"
+    exit 1
+  fi
+fi
+
+# rules.md 规范门禁：仅查本次「新增/修改」的规则正文行，≤100 字（建议 ~60 字）；纯命令属知识不入规范
+# 不查历史遗留行，避免对存量大规则误伤；新规则/改动行须合规
+RULES=$(git diff --cached --name-only | grep -xE 'onememory/rules\.md')
+if [ -n "$RULES" ]; then
+  OVER=$(git diff --cached -- onememory/rules.md | grep -E '^\+[^+]' | sed 's/^\+//' | awk '
+    /^[[:space:]]*$/ { next }
+    /^[[:space:]]*- (Date|Instructions|Category):/ { next }
+    { n=gsub(/./,"&"); if(n>100) printf "  L%d (%d字): %s\n", NR, n, $0 }
+  ')
+  if [ -n "$OVER" ]; then
+    echo "❌ 拒绝提交：onememory/rules.md 新增/修改的规则正文超 100 字（须 ≤100 字、建议 ~60 字；纯命令属知识，不入规范）。"
+    echo "$OVER"
+    exit 1
+  fi
+fi
+
+exit 0

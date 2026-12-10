@@ -1,0 +1,81 @@
+# Ignore skills in .agent directory
+__pycache__/
+*.py[cod]
+
+# >>> managed by dotfiles >>>
+# 1. 默认忽略所有点开头的隐藏文件与隐藏目录 (AI 配置/本地缓存/会话历史等)
+.*
+
+# 2. 白名单放行：允许纳入版本控制的关键项目文件/目录
+!.gitignore
+!.gitattributes
+!.github/
+!.github/**
+!.env.example
+!.nvmrc
+!.obsidian/
+!.obsidian/**
+!.scratch/
+!.scratch/**
+
+# 3. 忽略由全局下发覆盖的 Agent 规则
+AGENTS.md
+CLAUDE.md
+# <<< managed by dotfiles <<<
+
+# >>> common ignores: python / node / junk >>>
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+venv/
+env/
+ENV/
+.venv/
+
+# Node / npm / yarn / pnpm
+node_modules/
+jspm_packages/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+.yarn/
+.pnpm-store/
+*.tsbuildinfo
+.next/
+.nuxt/
+.output/
+.parcel-cache/
+.turbo/
+
+# Generic junk
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+# <<< common ignores <<<
