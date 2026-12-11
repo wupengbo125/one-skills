@@ -6,7 +6,7 @@ const path = require('path');
 
 const base = (fs.existsSync(path.join(os.homedir(), '.config/dafacai/base_url'))
   ? fs.readFileSync(path.join(os.homedir(), '.config/dafacai/base_url'), 'utf8')
-  : 'https://dafacai.wupengbo125.workers.dev').trim().replace(/\/$/, '');
+  : 'https://dafacai.wupengbo.pages.dev').trim().replace(/\/$/, '');
 const token = fs.readFileSync(path.join(os.homedir(), '.config/dafacai/token'), 'utf8').trim();
 
 async function call(method, p, body) {

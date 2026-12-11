@@ -5,7 +5,7 @@ description: 大发财系统的 AI 入口。读宿主状态与任务池、决定
 
 # 大发财系统
 
-线上 https://dafacai.wupengbo125.workers.dev 。脚本同目录 `dafacai.cjs`。
+线上 https://dafacai.wupengbo.pages.dev 。脚本同目录 `dafacai.cjs`。
 
 ## 凭证
 
