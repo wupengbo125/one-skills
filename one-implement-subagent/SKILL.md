@@ -42,7 +42,9 @@ implementer 只回四选一：
 - 把 diff 写成文件（放 `/tmp/<仓库名>-implement/`，先 `git add -N .`，再 `git diff HEAD --stat` 和 `git diff HEAD -U10`），审查员读文件，别让 diff 进你的上下文。
 - 审查员派 `reviewer`，拿到 brief、报告、diff 路径和全局约束原文，**只读**，结尾加：
   `只分析不动手：禁止新建、修改、删除任何文件，也不要执行会改动它们的命令。`
-- 细则见 `skill://one-code-review`，连同上面那些一起给审查员。
+- 审查必须给出两个结论：
+  1. **符合需求吗**：多了（超出需求）/ 少了（需求没做到）/ 需求本身有 bug。
+  2. **质量行不行**：按 diff 检查明显坏味道（Mysterious Name、Duplicated Code、Feature Envy、Middle Man）及其他阻塞问题；仓库规范优先，lint/format 已查的不重复查。
 - 别预先替审查员判"这条不用提"。
 - 审查通过后提交（一个 commit）；开发和修复期间都不提交，工作区一直挂着未提交的改动。
 
@@ -68,7 +70,7 @@ Task 2: parked — <问题> — 理由: <为什么可以放着>
 
 ## 收尾
 
-全部任务完事：派一个**整体审查**（`reviewer`，拿整支 diff，细则同 `skill://one-code-review`），
+全部任务完事：派一个**整体审查**（`reviewer`，拿整支 diff，审查结论要求同第 3 步），
 把 ledger 里挂起的小问题一起给它判。有意见就派**一次**修复（一个 subagent 拿全部问题），再复审一次。
 
 最后把 ledger 里每条 `Ruling:` / `parked` 抄进总结发给用户 —— 你替用户做的决定必须让他看见。
