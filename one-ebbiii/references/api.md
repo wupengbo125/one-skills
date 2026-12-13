@@ -87,7 +87,7 @@ curl -s -G "$BASE/api/v1/cards" \
 
 ### 2. 添加单张卡片 `POST /api/v1/cards`
 
-支持 `deck_name`（推荐：存在则归入，不存在则自动新建）或 `deck_id`。`answer` 不超过 200 字。
+支持 `deck_name`（推荐：存在则归入，不存在则自动新建）或 `deck_id`。`answer` 建议精简在 200 字以内（接口上限 4000 字）。
 
 ```bash
 curl -s -X POST "$BASE/api/v1/cards" \
@@ -115,7 +115,7 @@ curl -s -X GET "$BASE/api/v1/cards/01JFA9XYZ..." \
 curl -s -X PATCH "$BASE/api/v1/cards/01JFA9XYZ..." \
   -H "Authorization: Bearer $EBBIII_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{ "deck_name": "算法与底层", "answer": "更新后的精炼答案（不超过200字）" }'
+  -d '{ "deck_name": "算法与底层", "answer": "更新后的精炼答案" }'
 ```
 
 ### 5. 删除单张卡片 `DELETE /api/v1/cards/:id`
