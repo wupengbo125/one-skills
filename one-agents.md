@@ -14,4 +14,4 @@ github 仓库位置 ~/onespace/github
 技能仓库：one-skills
 股票项目：carefree
 环境配置：dotfiles
-笔记本：zhiwu-notes（平时绝不主动读；仅当用户说“查笔记本 / 记到笔记本”时按需检索或写入，常用信息在 AI 技术手册/常用备忘.md，用到含 [hits:N] 条目后将 N+1 并推送）
+笔记本：zhiwu-notes（平时不预加载，按需查）｜小本本：AI 技术手册/小本本.md（记非公有经验与偏好，用到后热度+1并推送；AI不删条目）
