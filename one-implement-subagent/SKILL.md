@@ -13,9 +13,7 @@ disable-model-invocation: true
 ## 硬规则
 
 - **一个任务一个干净 subagent**，brief 里自带它要的一切（它没有你的会话历史）。
-- **派完别守着**，别轮询状态；它跑十几分钟很正常。
-- **implementer 不准再派 subagent**（brief 里写明），审查由你派。
-- **同一时刻只派一个 implementer**，并行改同一份代码必打架。
+- 
 
 ## 一轮的流程
 
