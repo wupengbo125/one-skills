@@ -1,6 +1,7 @@
 ---
 name: one-xiaobenben
-description: 提炼对话中的非公有经验并记入「小本本」(zhiwu-notes/AI 技术手册/小本本.md)。当用户要求把本次会话的经验、偏好、踩坑或收获整理记入小本本时触发。
+description: 提炼当前会话的非公有经验并记入小本本（zhiwu-notes/AI 技术手册/小本本.md）。
+disable-model-invocation: true
 ---
 # one-xiaobenben
 
