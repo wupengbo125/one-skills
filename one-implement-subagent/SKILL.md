@@ -12,7 +12,6 @@ disable-model-invocation: true
 
 ## 硬规则
 
-- **没拿到用户的 `aaa` 不许派活；派活时把 `aaa` 一起带上**，否则 subagent 卡在宪法门禁上回头找你要暗号。
 - **一个任务一个干净 subagent**，brief 里自带它要的一切（它没有你的会话历史）。
 - **派完别守着**，别轮询状态；它跑十几分钟很正常。
 - **implementer 不准再派 subagent**（brief 里写明），审查由你派。
