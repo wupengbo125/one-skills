@@ -14,3 +14,4 @@ github 仓库位置 ~/onespace/github
 技能仓库：one-skills
 股票项目：carefree
 环境配置：dotfiles
+笔记与记忆仓库：zhiwu-notes（按需查阅，不预加载；常用记忆在 memory/AI常用记忆.md，技术手册在 AI 技术手册/，用到含 [hits:N] 条目后将 N+1 并推送）
