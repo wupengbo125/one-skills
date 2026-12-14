@@ -1,10 +1,10 @@
 ---
-name: one-debug
+name: one-debug-loop
 description: 融合找 bug 与审判修复的双子代理循环技能：审计子代理找缺陷并自判真伪，修复子代理逐条核实并最小化修复，循环直至零有效缺陷收敛。
 disable-model-invocation: true
 ---
 
-# One Debug
+# One Debug Loop
 
 将找缺陷与审判式修复合并为闭环的技能。由独立的审计子代理负责发现并初判真伪，由独立的修复子代理负责复核与落地修改，通过反复迭代直至无真实缺陷收敛。
 
