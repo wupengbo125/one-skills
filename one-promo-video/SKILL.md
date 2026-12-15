@@ -1,6 +1,6 @@
 ---
 name: one-promo-video
-description: 为用户的个人应用项目制作推广/宣传视频时的固定个人标准。当用户要求给任意项目做推广视频、宣传片、产品介绍视频，或手动调用 /one-promo-video 时触发。
+description: 为个人应用项目制作推广宣传视频的固定个人标准。
 disable-model-invocation: true
 ---
 # One Promo Video
