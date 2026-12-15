@@ -1,6 +1,7 @@
 ---
 name: one-zhiwu-notes
 description: 读写、检索与整理用户的「笔记本」(zhiwu-notes) 及「小本本」(AI 技术手册/小本本.md)，本地 Git 优先，操作前后与远端同步。
+disable-model-invocation: true
 ---
 # one-zhiwu-notes
 

@@ -1,6 +1,7 @@
 ---
 name: one-dafacai
 description: 大发财系统的 AI 入口。读宿主状态与任务池、决定今天派哪件、记账。用户说“系统派活”“今天做什么”“看看我状态”“加一条任务”时使用。
+disable-model-invocation: true
 ---
 
 # 大发财系统

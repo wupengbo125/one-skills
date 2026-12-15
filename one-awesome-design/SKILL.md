@@ -1,6 +1,7 @@
 ---
 name: one-awesome-design
 description: 做 UI、网页或前端组件设计时使用。根据需求从 reference/ 目录读取对应的设计规范并遵循实现。
+disable-model-invocation: true
 ---
 
 # Awesome Design
