@@ -31,3 +31,11 @@ my-skill/
 ## 路由技能
 
 user-invoked skill 多到记不住时，堆起来的认知负担由**路由技能**治好：一个 user-invoked skill 列出其他 skill 什么时候用，人只记这一个。它只能提示、不能触发那些 skill：user-invoked 没 description，除了人谁也够不到。
+
+## 交付与持久化
+
+每次新建或修改个人技能，收口时必须同时完成三件事（全部做完再算交付）：
+
+1. **写入 `~/one-skills`**：在 `/home/spark/one-skills/<skill-name>/` 写入或更新完整技能文件。
+2. **安装到当前环境**：调用技能保存/更新接口把技能装进当前环境的技能库并确认返回成功（若多文件目录接口报错，合并为单文件 `SKILL.md` 安装，避免只在临时目录留文件却艾特不出来）。
+3. **提交并推送**：在 `/home/spark/one-skills` 执行 `git add`、`git commit` 并直接 `git push` 到 `main`。
