@@ -1,9 +1,9 @@
 ---
-name: one-code-slim
+name: one-deslop
 description: Audit and remove dead code, AI-generated slop, unused exports, legacy wrappers, and copy-pasted duplication without sacrificing readability or performance. Use when the user asks to clean up, slim down, deslop, deduplicate, remove bloat or garbage code, or simplify a diff or codebase ("精简代码", "清理垃圾代码", "删死代码", "代码瘦身", "去重精简", "去 AI 味"). Never use for code-golfing, aggressive compression that hurts readability, or speculative rewrites.
 disable-model-invocation: true
 ---
-# one-code-slim
+# one-deslop
 
 Remove genuine dead weight, AI-generated slop, and copy-pasted duplication so code is smaller, faster, and clearer, while refusing any edit that trades readability or behavior for fewer lines.
 
