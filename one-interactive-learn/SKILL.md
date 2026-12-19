@@ -18,6 +18,7 @@ description: 生成分章递进、带互动与动画的 HTML 学习课程。用�
    - 输出 `<topic>-course/chXX-<slug>.html`，零构建单文件离线可开，优先原生 Canvas 2D / SVG。
    - 交互由真实 JS 计算驱动（拖拽、滑块、逐步动画），每章含 3–4 个递进关卡（直觉入口 → 机制动画 → 参数实验台 → 小结与下一章链接）。
    - 规范与模式按需读取：
+     - 教学规则（必读）：[references/pedagogy-rules.md](references/pedagogy-rules.md)
      - 布局、视觉、DPR 与事件自检（必读）：[references/html-architecture.md](references/html-architecture.md)
      - 数学与几何类：[references/math-viz.md](references/math-viz.md)
      - 机器学习与数据类：[references/ml-quant.md](references/ml-quant.md)
