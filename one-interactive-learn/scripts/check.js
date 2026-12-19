@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 课程验收：node check.cjs <course-dir>
+/* 课程验收：node check.js <course-dir>
  * 查 course.js 章节表、文件存在、占位符残留、内联脚本语法。全部通过退出码 0。 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.resolve(process.argv[2] || '.');

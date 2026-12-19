@@ -49,7 +49,7 @@ window.COURSE = { slug, title, goal, chapters: [{ id: 'ch01', file: 'ch01-xxx.ht
 
 ### 4. 验收
 
-- 跑 `node $SKILL/scripts/check.cjs <slug>-course`，修到通过。
+- 跑 `node $SKILL/scripts/check.js <slug>-course`，修到通过。
 - 有浏览器工具时打开 `index.html` 和至少两章，走完 stepper 与测验，确认控制台零报错、画面随操作变化。
 - 逐章对照 [references/pedagogy-rules.md](references/pedagogy-rules.md) 每一条。
 
