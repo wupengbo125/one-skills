@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{章节标题}}</title>
+<link rel="stylesheet" href="kit.css">
+<style>/* 仅放本章特有样式 */</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="tag">第 {{N}} 章</div>
+    <h1>{{章节标题}}</h1>
+    <p>{{悬念：一个具体的问题，本章结束时学习者能回答}}</p>
+  </header>
+
+  <!-- ① 先猜：Kit.predict，答完触发揭晓动画 -->
+  <section class="card" id="s1">
+    <h2>{{关卡标题}}</h2>
+    <p class="lead">{{一句话说清要做什么}}</p>
+    <div class="lab">
+      <canvas id="c1"></canvas>
+      <div class="side" id="p1"></div>
+    </div>
+  </section>
+
+  <!-- ② 逐级推进：Kit.stepper，1 → 2 → 3 → 很多 → ∞ -->
+  <section class="card" id="s2"></section>
+
+  <!-- ③ 实验台：滑块 / 拖拽 / 预设，实时读数 -->
+  <section class="card" id="s3"></section>
+
+  <!-- ④ 收束：公式在这里才出现，与画布同色 -->
+  <section class="card" id="s4"></section>
+
+  <!-- ⑤ 通关测验：Kit.quiz，含 1 题回顾前面章节 -->
+  <section class="card" id="s5">
+    <h2>通关检验</h2>
+    <p class="lead">全部答对，本章通关。</p>
+    <div id="quiz"></div>
+  </section>
+
+  <div id="kit-foot"></div>
+</div>
+<script src="course.js"></script>
+<script src="kit.js"></script>
+<script>
+Kit.chapter('{{chXX}}');
+// 本章状态：所有控件只改 state，再调 view.request()
+const state = {};
+const view = Kit.canvas('#c1', (ctx, w, h) => {
+  const P = Kit.plane(w, h, { x: [-5, 5], y: [-3, 3] }).grid(ctx).axes(ctx);
+});
+</script>
+</body>
+</html>
