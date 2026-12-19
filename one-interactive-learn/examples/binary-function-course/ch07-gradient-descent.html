@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梯度下降：一步步走到最低点</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="tag">第 7 章 · 终章实战</div>
+    <h1>梯度下降：一步步走到最低点</h1>
+    <p>如果浓雾锁山，你看不见整张地形，只知道脚下这一点的梯度 ∇f，怎么一步步摸到谷底？这就是现代机器学习和神经网络训练参数的核心算法——梯度下降。</p>
+  </header>
+
+  <section class="card">
+    <h2>① 蒙眼下山：步子迈太大会怎样？</h2>
+    <p class="lead">先押一个答案，再拖动步长（学习率 η）滑块，看下山轨迹在狭长峡谷里怎么从「稳步滑落」变成「撞墙震荡」。</p>
+    <div class="lab even">
+      <canvas id="c1" class="square"></canvas>
+      <canvas id="c1b"></canvas>
+    </div>
+    <div class="side" id="p1" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card">
+    <h2>② 亲手走完一次梯度下降</h2>
+    <p class="lead">从起点 (−1.7, 1.3) 出发，学习率 η = 0.18：先一步步算清前三次迈步，再连走 15 步直到收敛谷底。</p>
+    <div class="lab">
+      <canvas id="c2" class="tall"></canvas>
+      <div class="side" id="p2"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ 机器学习优化实验台</h2>
+    <p class="lead">切换四种经典地形（圆碗、狭长峡谷、双谷局部陷阱、马鞍逃逸），点击左图任意位置放起点，调学习率 η 看它最终停在哪！</p>
+    <div class="lab even">
+      <canvas id="c3" class="square"></canvas>
+      <canvas id="c3b"></canvas>
+    </div>
+    <div class="side" id="p3" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card">
+    <h2>④ 全课总收束</h2>
+    <div class="formula num">
+      (x_{t+1}, y_{t+1}) = (x_t, y_t) − <span class="hl-amber">η</span> · <span class="hl-blue">∇f(x_t, y_t)</span>
+    </div>
+    <p>这行短短的迭代式，把我们整门课 7 章内容串成了一条完整的链条：</p>
+    <ul class="take">
+      <li>模型误差（损失函数）是一张<b>二元/多元曲面</b>（第 1 章），可以用<b>等高线</b>俯瞰地形（第 2 章）。</li>
+      <li>对每个参数分别求<b>偏导数</b>（第 3 章），拼成<b>梯度 ∇f</b>——它垂直于等高线指向最陡上坡，所以反方向 <code>−∇f</code> 就是最陡下坡（第 4 章）。</li>
+      <li>因为曲面局部接近<b>切平面</b>（第 5 章），只要<b>步长 η</b> 足够小，每一步都保证高度下降；但 η 太大会跨过谷底来回震荡甚至发散。</li>
+      <li>当走不动（<code>∇f ≈ 0</code>）时，可能到达了全局<b>谷底</b>，也可能停在局部小坑或<b>鞍点</b>附近（第 6 章）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>终章通关检验</h2>
+    <p class="lead">全部答对，整门《二元函数》课程圆满通关！</p>
+    <div id="quiz"></div>
+  </section>
+
+  <div id="kit-foot"></div>
+</div>
+<script src="course.js"></script>
+<script src="kit.js"></script>
+<script>
+Kit.chapter('ch07');
+const { fmt, C, heat, clamp } = Kit;
+
+function drawContour(ctx, P, f, level, color, width = 1.3) {
+  const N = 54, [x0, x1] = P.xr, [y0, y1] = P.yr, dx = (x1 - x0) / N, dy = (y1 - y0) / N;
+  const g = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => f(x0 + i * dx, y0 + j * dy) - level));
+  const ip = (a, b, va, vb) => a + (b - a) * (va / (va - vb || 1e-9));
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = x0 + i * dx, y = y0 + j * dy, v0 = g[i][j], v1 = g[i + 1][j], v2 = g[i + 1][j + 1], v3 = g[i][j + 1], pts = [];
+    if ((v0 >= 0) !== (v1 >= 0)) pts.push([ip(x, x + dx, v0, v1), y]);
+    if ((v1 >= 0) !== (v2 >= 0)) pts.push([x + dx, ip(y, y + dy, v1, v2)]);
+    if ((v3 >= 0) !== (v2 >= 0)) pts.push([ip(x, x + dx, v3, v2), y + dy]);
+    if ((v0 >= 0) !== (v3 >= 0)) pts.push([x, ip(y, y + dy, v0, v3)]);
+    if (pts.length >= 2) { ctx.moveTo(P.X(pts[0][0]), P.Y(pts[0][1])); ctx.lineTo(P.X(pts[1][0]), P.Y(pts[1][1])); }
+  }
+  ctx.stroke();
+}
+
+function runGD(f, x0, y0, lr, steps) {
+  const path = [[x0, y0]];
+  let x = x0, y = y0;
+  for (let i = 0; i < steps; i++) {
+    const gx = Kit.math.dx(f, x, y), gy = Kit.math.dy(f, x, y);
+    x -= lr * gx; y -= lr * gy;
+    path.push([x, y]);
+    if (!isFinite(x) || !isFinite(y) || Math.hypot(x, y) > 50) break;
+  }
+  return path;
+}
+
+/* ---------- ① 步长 η 与震荡 ---------- */
+const valley = (x, y) => 0.5 * x * x + 4.5 * y * y; // gx = x, gy = 9y -> stable when |1 - 9*lr| < 1 => lr < 2/9 ≈ 0.222
+const s1 = { lr: 0.08 };
+
+Kit.predict('#p1', {
+  q: '在狭长山谷 f(x, y) = 0.5x² + 4.5y² 中（南北谷壁极陡，偏导是 9y），如果把步长 η 调到 0.23，小球会怎样？',
+  options: ['更快地笔直冲进谷底 (0, 0)', '一步跨过谷底跳到对面更高的坡上，来回震荡越跳越高', '原地不动'], answer: 1,
+  explain: '在 y = 1 处梯度为 +9，迈出 −0.23×9 = −2.07，直接跳过谷底落到 y = −1.07（比刚才更高）！拉动滑块到 0.20 和 0.23 亲眼看看之字形反弹。',
+  onReveal: () => sl1.set(0.21)
+});
+const sl1 = Kit.slider('#p1', { label: '学习率（步长）η', min: 0.02, max: 0.235, step: 0.005, value: s1.lr, fmt: v => fmt(v, 3), onInput: v => { s1.lr = v; sync1(); } });
+Kit.buttons('#p1', [
+  { label: '太慢 (η=0.02)', onClick: () => sl1.set(0.02) },
+  { label: '丝滑 (η=0.10)', onClick: () => sl1.set(0.10) },
+  { label: '之字震荡 (η=0.19)', onClick: () => sl1.set(0.19) },
+  { label: '发散爆炸 (η=0.23)', onClick: () => sl1.set(0.23) }
+]);
+const ro1 = Kit.readout('#p1', [
+  { id: 'z0', label: '初始高度 (步 0)', color: 'mute' },
+  { id: 'z20', label: '20 步后高度', color: 'amber' },
+  { id: 'st', label: '收敛诊断', color: 'green' }
+]);
+
+const v1 = Kit.canvas('#c1', (ctx, w, h) => {
+  const P = Kit.plane(w, h, { x: [-2.2, 2.2], y: [-2.2, 2.2], equal: true }).grid(ctx, 0.5).axes(ctx);
+  [0.2, 0.6, 1.4, 2.6, 4.5, 7.5, 11].forEach(lv => drawContour(ctx, P, valley, lv, 'rgba(148,163,184,.32)', 1.2));
+  const path = runGD(valley, -1.8, 1.1, s1.lr, 20);
+  ctx.strokeStyle = s1.lr > 0.222 ? C.rose : C.amber; ctx.lineWidth = 2.2; ctx.beginPath();
+  path.forEach(([x, y], i) => i ? ctx.lineTo(P.X(clamp(x, -3, 3)), P.Y(clamp(y, -3, 3))) : ctx.moveTo(P.X(x), P.Y(y)));
+  ctx.stroke();
+  path.forEach(([x, y], i) => { if (Math.abs(x) <= 2.3 && Math.abs(y) <= 2.3) P.dot(ctx, x, y, { r: i === 0 ? 6 : 3.5, color: i === 0 ? C.blue : C.amber }); });
+  P.dot(ctx, 0, 0, { r: 5, color: C.green, label: '谷底' });
+});
+const v1b = Kit.canvas('#c1b', (ctx, w, h) => {
+  const path = runGD(valley, -1.8, 1.1, s1.lr, 20), zs = path.map(([x, y]) => valley(x, y));
+  const ymax = Math.min(25, Math.max(8, ...zs));
+  const P = Kit.plane(w, h, { x: [0, 20], y: [0, ymax], pad: 34 }).grid(ctx, 4).axes(ctx, { step: 5, xLabel: '步数 t', yLabel: '高度 f' });
+  ctx.strokeStyle = s1.lr > 0.222 ? C.rose : C.green; ctx.lineWidth = 2.4; ctx.beginPath();
+  zs.forEach((z, i) => { const y = Math.min(ymax * 1.05, z); i ? ctx.lineTo(P.X(i), P.Y(y)) : ctx.moveTo(P.X(i), P.Y(y)); });
+  ctx.stroke();
+  zs.forEach((z, i) => { if (z <= ymax) P.dot(ctx, i, z, { r: 3.5, color: s1.lr > 0.222 ? C.rose : C.green }); });
+});
+function sync1() {
+  const path = runGD(valley, -1.8, 1.1, s1.lr, 20), z0 = valley(...path[0]), zEnd = valley(...path[path.length - 1]);
+  ro1.set('z0', z0); ro1.set('z20', zEnd);
+  ro1.set('st', s1.lr > 0.222 ? '步长过大 · 越跳越高！' : s1.lr > 0.14 ? '来回反弹震荡收敛' : s1.lr < 0.04 ? '太慢 · 20 步还没到底' : '平稳快速收敛');
+  v1.request(); v1b.request();
+}
+sync1();
+
+/* ---------- ② 3D 逐步下山：1 → 2 → 3 → 20 → 收敛 ---------- */
+const bowl2 = (x, y) => 0.6 * x * x + 1.4 * y * y;
+const FULL = runGD(bowl2, -1.7, 1.3, 0.18, 45);
+const s2 = { az: -0.7, el: 0.52, n: 0 };
+const v2 = Kit.canvas('#c2', (ctx, w, h) => {
+  const V = Kit.view3d(w, h, s2), zn = z => -1.1 + z * 0.48;
+  V.floor(ctx, -1.1).axes(ctx, -1.1);
+  const items = V.surface(bowl2, { zmap: zn, color: (z, a) => heat(z / 5.5, a * 0.68) });
+  for (let i = 0; i < s2.n; i++) {
+    const [x1, y1] = FULL[i], [x2, y2] = FULL[i + 1];
+    const A = V.P(x1, y1, zn(bowl2(x1, y1))), B = V.P(x2, y2, zn(bowl2(x2, y2)));
+    items.push({ d: (A.d + B.d) / 2 + 0.04, draw: ctx => {
+      ctx.strokeStyle = C.amber; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(B.x, B.y, i === s2.n - 1 ? 6 : 3.5, 0, 7); ctx.fill();
+    } });
+  }
+  const [sx, sy] = FULL[0], PS = V.P(sx, sy, zn(bowl2(sx, sy)));
+  items.push({ d: PS.d + 0.05, draw: ctx => { ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(PS.x, PS.y, 6, 0, 7); ctx.fill(); } });
+  V.paint(ctx, items);
+});
+Kit.orbit('#c2', s2, () => v2.request());
+const tb2 = Kit.el('table', { class: 'kt' });
+function upd2(n) {
+  s2.n = n; v2.request();
+  const rows = ['<tr><th>步</th><th>位置 (x, y)</th><th>梯度 ∇f</th><th>高度 f</th></tr>'];
+  const show = n <= 3 ? Array.from({ length: n + 1 }, (_, i) => i) : [0, 1, 2, 3, n];
+  show.forEach(k => {
+    const [x, y] = FULL[k];
+    rows.push(`<tr><td>${k}</td><td class="num">(${fmt(x)}, ${fmt(y)})</td><td class="num">(${fmt(1.2 * x)}, ${fmt(2.8 * y)})</td><td class="num hl-amber">${fmt(bowl2(x, y), 3)}</td></tr>`);
+  });
+  tb2.innerHTML = rows.join('');
+}
+const stepDesc = k => () => {
+  upd2(k);
+  const [x0, y0] = FULL[k - 1], [x1, y1] = FULL[k];
+  return `<b>第 ${k} 步</b>：在 (${fmt(x0)}, ${fmt(y0)}) 测得梯度 (${fmt(1.2 * x0)}, ${fmt(2.8 * y0)})，朝反方向迈 0.18 倍落到 <b>(${fmt(x1)}, ${fmt(y1)})</b>，高度从 ${fmt(bowl2(x0, y0))} 降到 <b class="hl-green">${fmt(bowl2(x1, y1))}</b>。`;
+};
+Kit.stepper('#p2', {
+  intro: `起点 (−1.7, 1.3)，初始高度 f = ${fmt(bowl2(-1.7, 1.3))}，学习率 η = 0.18。`,
+  steps: [
+    { label: '第 1 步', run: stepDesc(1) },
+    { label: '第 2 步', run: stepDesc(2) },
+    { label: '第 3 步', run: stepDesc(3) },
+    { label: '连走 15 步', run: () => { upd2(15); return `<b>第 15 步</b>：梯度越靠近谷底越短，步伐自动变小，高度已降到 <b class="hl-green">${fmt(bowl2(...FULL[15]), 3)}</b>。`; } },
+    { label: '收敛到底 (44 步)', run: () => { upd2(44); return `<b>收敛完成</b>：到达 (${fmt(FULL[44][0], 3)}, ${fmt(FULL[44][1], 3)})，梯度几乎为 0，小球稳稳停在最低点！`; } }
+  ],
+  onReset: () => upd2(0)
+});
+document.querySelector('#p2').append(tb2); upd2(0);
+
+/* ---------- ③ 综合优化实验台 ---------- */
+const LANDS = [
+  { name: '圆碗（凸函数）', f: (x, y) => 0.8 * (x * x + y * y), lo: 0, hi: 5, lv: [0.3, 0.8, 1.5, 2.5, 3.8] },
+  { name: '双谷（局部极小陷阱）', f: (x, y) => 0.35 * (x * x + y * y) - 2.4 * Math.exp(-1.5 * ((x + 1.0) ** 2 + (y + 0.6) ** 2)) - 1.3 * Math.exp(-1.8 * ((x - 1.05) ** 2 + (y - 0.7) ** 2)) + 2.3, lo: 0, hi: 4.5, lv: [0.4, 0.9, 1.35, 1.75, 2.2, 2.8, 3.6] },
+  { name: '马鞍逃逸', f: (x, y) => 1.8 + 0.45 * (x * x - y * y) + 0.08 * (x ** 4 + y ** 4), lo: 0, hi: 4, lv: [1.1, 1.45, 1.75, 1.8, 1.85, 2.2, 2.8] }
+];
+const s3 = { k: 1, lr: 0.08, path: [[1.5, 1.2]] };
+let P3 = null;
+const runner = Kit.loop(() => {
+  const L = LANDS[s3.k], [x, y] = s3.path[s3.path.length - 1];
+  const gx = Kit.math.dx(L.f, x, y), gy = Kit.math.dy(L.f, x, y);
+  if (Math.hypot(gx, gy) < 0.012 || s3.path.length > 90 || Math.hypot(x, y) > 3.5) { sync3(); return false; }
+  s3.path.push([x - s3.lr * gx, y - s3.lr * gy]);
+  sync3();
+});
+
+const v3 = Kit.canvas('#c3', (ctx, w, h) => {
+  const L = LANDS[s3.k]; P3 = Kit.plane(w, h, { x: [-2.1, 2.1], y: [-2.1, 2.1], equal: true });
+  const N = 50, dx = 4.2 / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = -2.1 + (i + .5) * dx, y = -2.1 + (j + .5) * dx;
+    ctx.fillStyle = heat((L.f(x, y) - L.lo) / (L.hi - L.lo), 0.4);
+    ctx.fillRect(P3.X(x - dx / 2), P3.Y(y + dx / 2), P3.X(dx) - P3.X(0) + 1, P3.Y(0) - P3.Y(dx) + 1);
+  }
+  P3.axes(ctx);
+  L.lv.forEach(lv => drawContour(ctx, P3, L.f, lv, 'rgba(226,232,240,.52)', 1.2));
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2.4; ctx.beginPath();
+  s3.path.forEach(([x, y], i) => i ? ctx.lineTo(P3.X(x), P3.Y(y)) : ctx.moveTo(P3.X(x), P3.Y(y)));
+  ctx.stroke();
+  s3.path.forEach(([x, y], i) => P3.dot(ctx, x, y, { r: i === 0 ? 5 : i === s3.path.length - 1 ? 7 : 2.5, color: i === 0 ? C.blue : C.amber, ring: i === s3.path.length - 1 }));
+});
+const v3b = Kit.canvas('#c3b', (ctx, w, h) => {
+  const L = LANDS[s3.k], zs = s3.path.map(([x, y]) => L.f(x, y));
+  const P = Kit.plane(w, h, { x: [0, Math.max(20, zs.length)], y: [0, L.hi], pad: 34 }).grid(ctx, 5).axes(ctx, { step: 10, xLabel: '迭代步数', yLabel: 'Loss f' });
+  ctx.strokeStyle = C.green; ctx.lineWidth = 2.5; ctx.beginPath();
+  zs.forEach((z, i) => i ? ctx.lineTo(P.X(i), P.Y(clamp(z, 0, L.hi))) : ctx.moveTo(P.X(i), P.Y(clamp(z, 0, L.hi))));
+  ctx.stroke();
+  const last = zs[zs.length - 1];
+  P.dot(ctx, zs.length - 1, clamp(last, 0, L.hi), { r: 5, color: C.green, label: fmt(last, 3) });
+});
+document.querySelector('#c3').style.cursor = 'crosshair';
+document.querySelector('#c3').addEventListener('pointerdown', e => {
+  if (!P3) return; const r = e.currentTarget.getBoundingClientRect();
+  runner.stop();
+  s3.path = [[clamp(P3.ix(e.clientX - r.left), -1.95, 1.95), clamp(P3.iy(e.clientY - r.top), -1.95, 1.95)]];
+  runner.start();
+});
+Kit.buttons('#p3', LANDS.map((l, i) => ({ label: l.name, onClick: () => { runner.stop(); s3.k = i; s3.path = [[1.4, 0.1]]; runner.start(); } })), { toggle: true, active: 1 });
+Kit.slider('#p3', { label: '学习率 η', min: 0.02, max: 0.25, step: 0.01, value: s3.lr, onInput: v => { s3.lr = v; } });
+const ro3 = Kit.readout('#p3', [
+  { id: 't', label: '步数', color: 'blue' },
+  { id: 'loss', label: '当前高度 (Loss)', color: 'green' },
+  { id: 'g', label: '‖∇f‖', color: 'amber' }
+]);
+document.querySelector('#p3').append(Kit.el('div', { class: 'say', html: '在「双谷」地形里，点右上方和点左下方各试一次：右边会掉进较浅的<b>局部极小值</b>，左边才会滑进最深的<b>全局最低谷</b>！' }));
+function sync3() {
+  const L = LANDS[s3.k], [x, y] = s3.path[s3.path.length - 1];
+  ro3.set('t', s3.path.length - 1); ro3.set('loss', fmt(L.f(x, y), 3));
+  ro3.set('g', fmt(Math.hypot(Kit.math.dx(L.f, x, y), Kit.math.dy(L.f, x, y)), 3));
+  v3.request(); v3b.request();
+}
+runner.start();
+
+/* ---------- 通关检验 ---------- */
+Kit.quiz('#quiz', { questions: [
+  { q: '设 f(x, y) = x² + y²，当前位于点 (2, −1)，学习率 η = 0.25。迈出一步梯度下降后，新位置在哪？', options: ['(1, −0.5)', '(3, −1.5)', '(1.5, −0.75)', '(0, 0)'], answer: 0, explain: '∇f(2, −1) = (4, −2)，新位置 = (2, −1) − 0.25×(4, −2) = (2 − 1, −1 + 0.5) = (1, −0.5)。', hint: '先算 ∇f = (2x, 2y) = (4, −2)，再做 (x, y) − 0.25·∇f。' },
+  { q: '为什么梯度下降公式里是减号「− η·∇f」而不是加号？', options: ['只是习惯约定', '因为 ∇f 指向最陡上坡，减去它才是朝最陡下坡方向走', '为了防止数字溢出'], answer: 1, explain: '回顾第 4 章：∇f 指向函数上升最快的方向；寻找最低点（最小化损失）必须朝反方向 −∇f 走。', hint: '∇f 指向山上还是山下？' },
+  { q: '训练模型时发现损失值 Loss 没有下降，反而一步比一步大、很快变成无穷大。最可能是什么原因？', options: ['学习率 η 设得太小了', '学习率 η 设得太大了，每次跨过谷底跳到了对面更高的坡上', '已经到达最低点了'], answer: 1, explain: '就像实验 ① 里 η = 0.23 的情况，步长超过曲率上限会导致越跳越高而发散，调小 η 即可解决。', hint: '回想实验 ① 里「发散爆炸」那一档滑块。' },
+  { q: '在非凸的「双谷」地形上做普通梯度下降，最终停下来的位置取决于什么？', options: ['永远都能找到全图最深的那个谷底', '取决于出发点落在哪个山谷的吸引域内，可能会停在较浅的局部谷底', '永远停在山顶'], answer: 1, explain: '梯度下降只看脚下局部斜率，一旦滑进较浅的局部极小值（∇f = 0 且周围全往上弯），没有额外冲量就出不来了。', hint: '回想你在实验 ③ 双谷地图两边分别点击的结果。' }
+] });
+</script>
+</body>
+</html>

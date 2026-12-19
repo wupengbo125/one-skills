@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梯度：最陡的上坡方向</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="tag">第 4 章</div>
+    <h1>梯度：最陡的上坡方向</h1>
+    <p>上一章我们量出了正东斜率 ∂f/∂x 和正北斜率 ∂f/∂y。如果站在山坡上原地转一圈，360° 所有方向里，到底朝哪个方向迈步上升最快？它和脚下的等高线又是什么关系？</p>
+  </header>
+
+  <section class="card">
+    <h2>① 原地转一圈找最陡方向</h2>
+    <p class="lead">先猜一猜最陡方向与等高线的夹角，再滑动方向角 θ 或拖动左图上的站立点，看右边的方向斜率曲线在哪达到峰值。</p>
+    <div class="lab even">
+      <canvas id="c1" class="square"></canvas>
+      <canvas id="c1b"></canvas>
+    </div>
+    <div class="side" id="p1" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card">
+    <h2>② 从 1 支箭头铺满整张梯度场</h2>
+    <p class="lead">把 (∂f/∂x, ∂f/∂y) 当成地面上的一支箭头画出来：先画三个点，再铺满整张等高线地图。</p>
+    <div class="lab">
+      <canvas id="c2" class="square"></canvas>
+      <div class="side" id="p2"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ 放一颗自动爬山球</h2>
+    <p class="lead">切换地形并在地图任意位置点击，释放一颗永远顺着梯度方向爬坡的小球，看它怎么一路垂直穿过等高线冲上山顶。</p>
+    <div class="lab">
+      <canvas id="c3" class="square"></canvas>
+      <div class="side" id="p3"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>④ 收束</h2>
+    <div class="formula num"><span class="hl-amber">∇f(x, y)</span> = ( <span class="hl-blue">∂f/∂x</span> , <span class="hl-violet">∂f/∂y</span> )</div>
+    <p>把两个偏导数并排装进一个二维向量，就得到<b>梯度</b> <span class="hl-amber">∇f</span>（读作 nabla f 或 grad f）。</p>
+    <ul class="take">
+      <li><b>方向</b>：∇f 指向函数在这一点<b>上升最快</b>的方向；反方向 −∇f 指向下降最快的方向。</li>
+      <li><b>长度</b>：<code>‖∇f‖ = √((∂f/∂x)² + (∂f/∂y)²)</code> 就是那个最陡方向上的最大斜率；等高线越密，箭头越长。</li>
+      <li><b>垂直铁律</b>：沿等高线方向高度不变（斜率为 0），所以梯度箭头永远与脚下的等高线<b>垂直（90°）</b>。</li>
+    </ul>
+    <p class="mute">下一章的问题：如果拿放大镜把曲面上一点放大 100 倍，弯曲的山坡看起来像什么？</p>
+  </section>
+
+  <section class="card">
+    <h2>通关检验</h2>
+    <p class="lead">全部答对，本章通关。</p>
+    <div id="quiz"></div>
+  </section>
+
+  <div id="kit-foot"></div>
+</div>
+<script src="course.js"></script>
+<script src="kit.js"></script>
+<script>
+Kit.chapter('ch04');
+const { fmt, C, heat, clamp } = Kit;
+
+function drawContour(ctx, P, f, level, color, width = 1.4) {
+  const N = 54, [x0, x1] = P.xr, [y0, y1] = P.yr, dx = (x1 - x0) / N, dy = (y1 - y0) / N;
+  const g = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => f(x0 + i * dx, y0 + j * dy) - level));
+  const ip = (a, b, va, vb) => a + (b - a) * (va / (va - vb || 1e-9));
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = x0 + i * dx, y = y0 + j * dy, v0 = g[i][j], v1 = g[i + 1][j], v2 = g[i + 1][j + 1], v3 = g[i][j + 1], pts = [];
+    if ((v0 >= 0) !== (v1 >= 0)) pts.push([ip(x, x + dx, v0, v1), y]);
+    if ((v1 >= 0) !== (v2 >= 0)) pts.push([x + dx, ip(y, y + dy, v1, v2)]);
+    if ((v3 >= 0) !== (v2 >= 0)) pts.push([ip(x, x + dx, v3, v2), y + dy]);
+    if ((v0 >= 0) !== (v3 >= 0)) pts.push([x, ip(y, y + dy, v0, v3)]);
+    if (pts.length >= 2) { ctx.moveTo(P.X(pts[0][0]), P.Y(pts[0][1])); ctx.lineTo(P.X(pts[1][0]), P.Y(pts[1][1])); }
+  }
+  ctx.stroke();
+}
+
+/* ---------- ① 360° 方向罗盘 ---------- */
+const ell = (x, y) => 0.5 * x * x + 1.5 * y * y; // ∇f = (x, 3y)
+const s1 = { x: 1.2, y: 0.6, deg: 20 };
+let P1 = null;
+
+Kit.predict('#p1', {
+  q: '站在山坡某点，脚下有一条等高线穿过。上升最快的方向与脚下这条等高线呈什么角度？',
+  options: ['0°（顺着等高线走）', '45°（斜着切出去）', '90°（垂直于等高线）'], answer: 2,
+  explain: '顺着等高线走斜率是 0；想要尽快跨到下一条等高线，最短路径当然是垂直穿过去！滑动下面的方向角 θ 验证。',
+  onReveal: () => { const ga = Math.atan2(3 * s1.y, s1.x) * 180 / Math.PI; sl1.set(((Math.round(ga) % 360) + 360) % 360); }
+});
+const sl1 = Kit.slider('#p1', { label: '探索方向 θ', min: 0, max: 360, step: 1, value: s1.deg, fmt: v => `${Math.round(v)}°`, onInput: v => { s1.deg = v; sync1(); } });
+const ro1 = Kit.readout('#p1', [
+  { id: 'g', label: '梯度 ∇f = (fx, fy)', color: 'amber' },
+  { id: 'du', label: '当前方向斜率', color: 'blue' },
+  { id: 'max', label: '最大斜率 ‖∇f‖', color: 'green' }
+]);
+
+const v1 = Kit.canvas('#c1', (ctx, w, h) => {
+  P1 = Kit.plane(w, h, { x: [-2.2, 2.2], y: [-2.2, 2.2], equal: true }).grid(ctx, 0.5).axes(ctx);
+  [0.4, 1, 1.8, 2.8, 4, 5.5].forEach(lv => drawContour(ctx, P1, ell, lv, 'rgba(148,163,184,.28)', 1.2));
+  drawContour(ctx, P1, ell, ell(s1.x, s1.y), 'rgba(226,232,240,.85)', 2);
+  const gx = s1.x, gy = 3 * s1.y, gm = Math.hypot(gx, gy) || 1;
+  const rad = s1.deg * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad);
+  // 梯度箭头（橙色）与探索方向单位箭头（蓝色）
+  P1.arrow(ctx, s1.x, s1.y, s1.x + gx / gm * 0.85, s1.y + gy / gm * 0.85, { color: C.amber, width: 2.8 });
+  P1.arrow(ctx, s1.x, s1.y, s1.x + ux * 0.72, s1.y + uy * 0.72, { color: C.blue, width: 2.4 });
+  P1.dot(ctx, s1.x, s1.y, { r: 7, ring: true });
+  P1.text(ctx, '∇f（最陡）', s1.x + gx / gm * 0.9, s1.y + gy / gm * 0.9, { color: C.amber });
+});
+Kit.drag('#c1', {
+  handles: () => P1 ? [{ id: 'p', x: P1.X(s1.x), y: P1.Y(s1.y), r: 9 }] : [],
+  onMove: (id, px, py) => { s1.x = clamp(Math.round(P1.ix(px) * 10) / 10, -1.8, 1.8); s1.y = clamp(Math.round(P1.iy(py) * 10) / 10, -1.8, 1.8); sync1(); }
+});
+
+const v1b = Kit.canvas('#c1b', (ctx, w, h) => {
+  const gx = s1.x, gy = 3 * s1.y, gm = Math.max(0.5, Math.hypot(gx, gy));
+  const P = Kit.plane(w, h, { x: [0, 360], y: [-gm * 1.25, gm * 1.25], pad: 34 }).grid(ctx, 60).axes(ctx, { step: 90, xLabel: 'θ°', yLabel: '斜率', fx: v => `${v}°` });
+  const slopeAt = deg => { const r = deg * Math.PI / 180; return gx * Math.cos(r) + gy * Math.sin(r); };
+  P.curve(ctx, slopeAt, { color: C.blue, width: 2.4 });
+  const ga = ((Math.atan2(gy, gx) * 180 / Math.PI) + 360) % 360;
+  P.line(ctx, ga, 0, ga, gm, { color: C.amber, dash: [4, 4] });
+  P.dot(ctx, ga, gm, { r: 5, color: C.amber, label: `峰值 ${fmt(gm)}` });
+  P.dot(ctx, s1.deg, slopeAt(s1.deg), { r: 6, color: C.blue, ring: true, label: `${fmt(slopeAt(s1.deg))}` });
+});
+function sync1() {
+  const gx = s1.x, gy = 3 * s1.y, gm = Math.hypot(gx, gy), r = s1.deg * Math.PI / 180;
+  ro1.set('g', `(${fmt(gx)}, ${fmt(gy)})`);
+  ro1.set('du', gx * Math.cos(r) + gy * Math.sin(r));
+  ro1.set('max', gm);
+  v1.request(); v1b.request();
+}
+sync1();
+
+/* ---------- ② 1 → 2 → 3 → 很多 → ∞ ---------- */
+const s2 = { stage: -1, e: 1 };
+const SEQ = [[1, 0], [0.8, 0.8], [-1.2, 0.6]];
+const v2 = Kit.canvas('#c2', (ctx, w, h) => {
+  const P = Kit.plane(w, h, { x: [-2.2, 2.2], y: [-2.2, 2.2], equal: true }).grid(ctx, 0.5).axes(ctx);
+  [0.4, 1, 1.8, 2.8, 4, 5.5].forEach(lv => drawContour(ctx, P, ell, lv, 'rgba(148,163,184,.32)', 1.3));
+  let pts = [];
+  if (s2.stage >= 0 && s2.stage < 3) pts = SEQ.slice(0, s2.stage + 1);
+  else if (s2.stage === 3) { for (let x = -1.6; x <= 1.61; x += 0.8) for (let y = -1.6; y <= 1.61; y += 0.8) if (Math.hypot(x, y) > 0.1) pts.push([x, y]); }
+  else if (s2.stage === 4) { for (let x = -1.9; x <= 1.91; x += 0.38) for (let y = -1.9; y <= 1.91; y += 0.38) if (Math.hypot(x, y) > 0.1) pts.push([x, y]); }
+  const scale = s2.stage <= 2 ? 0.25 : s2.stage === 3 ? 0.15 : 0.085;
+  pts.forEach(([x, y], i) => {
+    const gx = x, gy = 3 * y, fresh = s2.stage < 3 ? i === s2.stage : true, k = scale * (fresh ? s2.e : 1);
+    const col = s2.stage >= 3 ? heat(Math.min(1, Math.hypot(gx, gy) / 5.5)) : C.amber;
+    P.arrow(ctx, x, y, x + gx * k, y + gy * k, { color: col, width: s2.stage === 4 ? 1.6 : 2.4, head: s2.stage === 4 ? 6 : 8 });
+    if (s2.stage < 3) P.dot(ctx, x, y, { r: 4, color: C.amber, label: `∇f=(${fmt(gx)}, ${fmt(gy)})` });
+  });
+});
+function anim2() { s2.e = 0; Kit.tween(450, e => { s2.e = e; v2.request(); }); }
+Kit.stepper('#p2', {
+  intro: '地形 f(x, y) = 0.5x² + 1.5y²，偏导公式为 ∂f/∂x = x，∂f/∂y = 3y。',
+  steps: [
+    { label: '第 1 个点 (1, 0)', run: () => { s2.stage = 0; anim2(); return '<b>(1, 0)</b>：∇f = (1, 0)，箭头指向正东，正好垂直穿过椭圆右端。'; } },
+    { label: '第 2 个点 (0.8, 0.8)', run: () => { s2.stage = 1; anim2(); return '<b>(0.8, 0.8)</b>：∇f = (0.8, 2.4)，因为 y 方向坡更陡，箭头明显偏向北方，依然垂直等高线。'; } },
+    { label: '第 3 个点 (−1.2, 0.6)', run: () => { s2.stage = 2; anim2(); return '<b>(−1.2, 0.6)</b>：∇f = (−1.2, 1.8)，指向西北高处，长度 √(1.44+3.24) ≈ <b class="hl-amber">2.16</b>。'; } },
+    { label: '24 个点的箭头阵', run: () => { s2.stage = 3; anim2(); return '<b>24 个采样点</b>：所有箭头都背离中心谷底向外辐射，且越往外箭头越长。'; } },
+    { label: '稠密梯度向量场', run: () => { s2.stage = 4; anim2(); return '<b>整片梯度场</b>：地面每一点都有一支垂直等高线、指向最陡上坡的向量——这就是梯度向量场。'; } }
+  ],
+  onReset: () => { s2.stage = -1; v2.request(); }
+});
+
+/* ---------- ③ 自动爬山球 ---------- */
+const HILLS = [
+  { name: '双峰山脉', f: (x, y) => 3.4 * Math.exp(-((x + 0.85) ** 2 + (y + 0.5) ** 2)) + 2.7 * Math.exp(-1.3 * ((x - 0.95) ** 2 + (y - 0.75) ** 2)), lo: 0, hi: 3.5, lv: [0.4, 0.9, 1.4, 1.9, 2.4, 2.9, 3.25] },
+  { name: '单峰火山', f: (x, y) => 4 * Math.exp(-0.55 * ((x - 0.3) ** 2 + (y + 0.2) ** 2)), lo: 0, hi: 4, lv: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6] },
+  { name: '马鞍山口', f: (x, y) => 2 + 0.5 * (x * x - y * y), lo: 0, hi: 4, lv: [0.5, 1.2, 1.8, 2.0, 2.2, 2.8, 3.5] }
+];
+const s3 = { h: 0, trail: [[-1.5, -1.3]] };
+let P3 = null;
+const climber = Kit.loop(dt => {
+  const H = HILLS[s3.h], cur = s3.trail[s3.trail.length - 1];
+  const gx = Kit.math.dx(H.f, cur[0], cur[1]), gy = Kit.math.dy(H.f, cur[0], cur[1]), gm = Math.hypot(gx, gy);
+  if (gm < 0.02 || Math.abs(cur[0]) > 2.05 || Math.abs(cur[1]) > 2.05 || s3.trail.length > 260) { sync3(); return false; }
+  const step = Math.min(0.04, gm * dt * 1.4);
+  s3.trail.push([cur[0] + gx / gm * step, cur[1] + gy / gm * step]);
+  sync3();
+});
+const v3 = Kit.canvas('#c3', (ctx, w, h) => {
+  const H = HILLS[s3.h]; P3 = Kit.plane(w, h, { x: [-2.1, 2.1], y: [-2.1, 2.1], equal: true });
+  const N = 50, dx = 4.2 / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = -2.1 + (i + .5) * dx, y = -2.1 + (j + .5) * dx;
+    ctx.fillStyle = heat((H.f(x, y) - H.lo) / (H.hi - H.lo), 0.38);
+    ctx.fillRect(P3.X(x - dx / 2), P3.Y(y + dx / 2), P3.X(dx) - P3.X(0) + 1, P3.Y(0) - P3.Y(dx) + 1);
+  }
+  P3.axes(ctx);
+  H.lv.forEach(lv => drawContour(ctx, P3, H.f, lv, 'rgba(226,232,240,.55)', 1.2));
+  for (let x = -1.8; x <= 1.81; x += 0.45) for (let y = -1.8; y <= 1.81; y += 0.45) {
+    const gx = Kit.math.dx(H.f, x, y), gy = Kit.math.dy(H.f, x, y), gm = Math.hypot(gx, gy);
+    if (gm > 0.05) P3.arrow(ctx, x, y, x + gx / gm * 0.18, y + gy / gm * 0.18, { color: 'rgba(226,232,240,.35)', width: 1.1, head: 4 });
+  }
+  if (s3.trail.length > 1) {
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 2.8; ctx.beginPath();
+    s3.trail.forEach(([x, y], i) => i ? ctx.lineTo(P3.X(x), P3.Y(y)) : ctx.moveTo(P3.X(x), P3.Y(y)));
+    ctx.stroke();
+  }
+  const head = s3.trail[s3.trail.length - 1];
+  P3.dot(ctx, s3.trail[0][0], s3.trail[0][1], { r: 4, color: C.blue });
+  P3.dot(ctx, head[0], head[1], { r: 7, color: C.amber, ring: true });
+});
+document.querySelector('#c3').style.cursor = 'crosshair';
+document.querySelector('#c3').addEventListener('pointerdown', e => {
+  if (!P3) return; const r = e.currentTarget.getBoundingClientRect();
+  s3.trail = [[clamp(P3.ix(e.clientX - r.left), -2, 2), clamp(P3.iy(e.clientY - r.top), -2, 2)]];
+  climber.start();
+});
+Kit.buttons('#p3', HILLS.map((h, i) => ({ label: h.name, onClick: () => { climber.stop(); s3.h = i; s3.trail = [[-1.4, -1.1]]; climber.start(); } })), { toggle: true, active: 0 });
+const ro3 = Kit.readout('#p3', [{ id: 'p', label: '小球位置', color: 'blue' }, { id: 'z', label: '海拔 z', color: 'amber' }, { id: 'g', label: '梯度模长 ‖∇f‖', color: 'green' }]);
+document.querySelector('#p3').append(Kit.el('div', { class: 'say', html: '点击左图任意位置放球。试试在「双峰山脉」不同位置放球——起点不同，最终爬上的山峰也不同！' }));
+function sync3() {
+  const H = HILLS[s3.h], [x, y] = s3.trail[s3.trail.length - 1];
+  const gm = Math.hypot(Kit.math.dx(H.f, x, y), Kit.math.dy(H.f, x, y));
+  ro3.set('p', `(${fmt(x)}, ${fmt(y)})`); ro3.set('z', H.f(x, y)); ro3.set('g', gm);
+  v3.request();
+}
+climber.start();
+
+/* ---------- 通关检验 ---------- */
+Kit.quiz('#quiz', { questions: [
+  { q: '设 f(x, y) = x² + 3y²，在点 (2, 1) 处的梯度 ∇f 是多少？', options: ['(2, 3)', '(4, 6)', '10', '(4, 3)'], answer: 1, explain: '∂f/∂x = 2x = 4，∂f/∂y = 6y = 6，拼成向量 (4, 6)。注意梯度是一个二维向量，不是一个数字！', hint: '分别算出 ∂f/∂x 和 ∂f/∂y，拼成向量。' },
+  { q: '在上题的点 (2, 1) 处，如果你要朝下降最快的方向逃离山坡，应该朝哪个向量方向走？', options: ['(4, 6)', '(−4, −6)', '(6, −4)', '(−6, 4)'], answer: 1, explain: '∇f 指向最陡上坡，反方向 −∇f = (−4, −6) 就是最陡下坡。', hint: '最陡上坡的正反面是什么？' },
+  { q: '在点 (2, 1) 处，向量 (6, −4) 与梯度 (4, 6) 的点积为 4×6 + 6×(−4) = 0（互相垂直）。朝 (6, −4) 迈出极小一步时，高度怎么变？', options: ['迅速上升', '迅速下降', '几乎不变（正沿着等高线切线方向）'], answer: 2, explain: '与梯度垂直的方向正是等高线的切线方向，方向导数为 0。', hint: '和梯度呈 90° 的是什么线？' },
+  { q: '结合第 2 章：等高线地图上某处线条突然变得极密，那里的梯度箭头会怎样？', options: ['变短', '变长', '变成 0'], answer: 1, explain: '等高线越密代表坡越陡，而梯度箭头的长度 ‖∇f‖ 正是最大斜率。', hint: '箭头长度代表什么？' }
+] });
+</script>
+</body>
+</html>

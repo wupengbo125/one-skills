@@ -19,6 +19,10 @@ description: 生成分章递进的交互式 HTML 课程（课程首页 + 全部�
 完成标准：每章都写得出「核心概念 + 一个具体悬念问题 + 本章主交互」，相邻两章之间没有跳步。
 
 ### 2. 搭骨架
+- **选对落盘目录**（禁止把无关学科塞进业务代码库）：
+  - 主题与当前项目强相关（如在量化项目里学 LightGBM 跑股票）→ `<项目>/learn/<slug>-course/`；
+  - 主题与当前工作区无关（如在股票仓库里学微积分、英语）→ `~/onespace/learn/<slug>-course/`（或用户指定位置）；
+  - 技能自身示范案例：[examples/binary-function-course/index.html](examples/binary-function-course/index.html)。
 - 建 `<slug>-course/`，把 `$SKILL/assets/` 下的 `kit.css`、`kit.js`、`index.html` 复制进去。
 - 写 `course.js`，它是章节表的唯一来源，首页、顶栏进度、上一章/下一章都读它：
   ```js

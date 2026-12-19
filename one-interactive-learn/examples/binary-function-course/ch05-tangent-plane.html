@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切平面：局部看就是平的</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="tag">第 5 章</div>
+    <h1>切平面：局部看就是平的</h1>
+    <p>地球是圆的，但你站在操场上觉得地面是一块平板。把一张弯曲的二元函数曲面在某一点不断放大，它会变成什么？这块平板的倾斜程度又由谁决定？</p>
+  </header>
+
+  <section class="card">
+    <h2>① 显微镜放大曲面</h2>
+    <p class="lead">先猜一猜观察半径缩小一半时误差缩多少，再把放大镜半径 r 从 2 一路拉到 0.15，看弯曲曲面怎样贴死在橙色平板上。</p>
+    <div class="lab">
+      <canvas id="c1" class="tall"></canvas>
+      <div class="side" id="p1"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 两根切线龙骨撑起一块板</h2>
+    <p class="lead">按顺序点开：从切点出发，先架起 x 方向切线和 y 方向切线，再看它们怎么唯一撑起整块切平面。</p>
+    <div class="lab">
+      <canvas id="c2" class="tall"></canvas>
+      <div class="side" id="p2"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ 移动切点看平板怎么倾斜</h2>
+    <p class="lead">拖动右图上的切点位置 (x₀, y₀) 或切换曲面。试着把切点拖到碗底、山顶或马鞍中心，看平板什么时候变成完全水平！</p>
+    <div class="lab even">
+      <canvas id="c3" class="tall"></canvas>
+      <canvas id="c3b" class="square"></canvas>
+    </div>
+    <div class="side" id="p3" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card">
+    <h2>④ 收束</h2>
+    <div class="formula num">
+      <span class="hl-amber">z</span> ≈ f(x₀, y₀) + <span class="hl-blue">∂f/∂x</span>·(x − x₀) + <span class="hl-violet">∂f/∂y</span>·(y − y₀)
+    </div>
+    <p>右边这个一次式画出来就是<b>切平面</b>，也是二元函数在 (x₀, y₀) 附近的<b>最佳线性近似</b>。</p>
+    <ul class="take">
+      <li><span class="hl-blue">∂f/∂x</span> 决定平板沿 x 轴翘多陡，<span class="hl-violet">∂f/∂y</span> 决定平板沿 y 轴翘多陡——合起来正是上一章的<b>梯度</b>控制着平板的倾斜。</li>
+      <li>离切点距离 r 越近，曲面与切平面的误差按 <code>r²</code> 急剧消失：局部看，光滑曲面就是平的。</li>
+      <li>当 <code>∂f/∂x = 0</code> 且 <code>∂f/∂y = 0</code> 时，切平面完全<b>水平</b>。</li>
+    </ul>
+    <p class="mute">下一章的问题：切平面完全水平的地方，一定不是山顶就是谷底吗？</p>
+  </section>
+
+  <section class="card">
+    <h2>通关检验</h2>
+    <p class="lead">全部答对，本章通关。</p>
+    <div id="quiz"></div>
+  </section>
+
+  <div id="kit-foot"></div>
+</div>
+<script src="course.js"></script>
+<script src="kit.js"></script>
+<script>
+Kit.chapter('ch05');
+const { fmt, C, heat, clamp } = Kit;
+
+/* ---------- ① 显微镜缩放 ---------- */
+const surf = (x, y) => 0.45 * x * x + 0.45 * y * y;
+const X0 = 0.9, Y0 = 0.7, Z0 = surf(X0, Y0), GX = 0.9 * X0, GY = 0.9 * Y0;
+const tplane = (x, y) => Z0 + GX * (x - X0) + GY * (y - Y0);
+const s1 = { az: -0.65, el: 0.42, r: 1.8 };
+
+Kit.predict('#p1', {
+  q: '在切点附近，如果把观察窗口的半径 r 缩小到原来的 1/10（比如从 1.0 缩到 0.1），曲面与切平面的最大高度误差会缩小到原来的多少？',
+  options: ['1/10（和 r 同步缩小）', '1/100（按 r² 急剧缩小）', '不变'], answer: 1,
+  explain: '一阶倾斜已经被切平面完全吸收，剩下的弯曲误差主要是二阶项 r²：半径缩到 1/10，误差直接缩到 1/100！拉动下面的半径滑块看看读数。'
+});
+Kit.slider('#p1', { label: '观察窗口半径 r', min: 0.15, max: 1.8, step: 0.05, value: s1.r, onInput: v => { s1.r = v; sync1(); } });
+const ro1 = Kit.readout('#p1', [
+  { id: 'r', label: '窗口半径 r', color: 'blue' },
+  { id: 'err', label: '边缘最大误差 |f − z_切|', color: 'rose' },
+  { id: 'rel', label: '相对误差 (误差 / r)', color: 'green' }
+]);
+
+const v1 = Kit.canvas('#c1', (ctx, w, h) => {
+  const r = s1.r, V = Kit.view3d(w, h, { az: s1.az, el: s1.el, scale: 1.05 });
+  // 把局部窗口 [X0-r, X0+r] 归一化放大到视野中央，模拟显微镜！
+  const mapX = x => (x - X0) / r * 1.6, mapY = y => (y - Y0) / r * 1.6, mapZ = z => (z - Z0) / r * 1.1;
+  V.floor(ctx, -1.25, 1.8, 0.45);
+  const items = [], N = 22, d = 2 * r / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = X0 - r + i * d, y = Y0 - r + j * d;
+    const qs = [[x, y], [x + d, y], [x + d, y + d], [x, y + d]].map(([a, b]) => V.P(mapX(a), mapY(b), mapZ(surf(a, b))));
+    const qp = [[x, y], [x + d, y], [x + d, y + d], [x, y + d]].map(([a, b]) => V.P(mapX(a), mapY(b), mapZ(tplane(a, b))));
+    items.push({ d: (qs[0].d + qs[1].d + qs[2].d + qs[3].d) / 4, draw: ctx => {
+      ctx.beginPath(); qs.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,.62)'; ctx.fill(); ctx.strokeStyle = 'rgba(15,23,42,.35)'; ctx.stroke();
+    } });
+    items.push({ d: (qp[0].d + qp[1].d + qp[2].d + qp[3].d) / 4 - 0.001, draw: ctx => {
+      ctx.beginPath(); qp.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+      ctx.fillStyle = 'rgba(245,158,11,.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(245,158,11,.35)'; ctx.stroke();
+    } });
+  }
+  // 边缘误差红线
+  const ex = X0 + r, ey = Y0 + r, A = V.P(mapX(ex), mapY(ey), mapZ(tplane(ex, ey))), B = V.P(mapX(ex), mapY(ey), mapZ(surf(ex, ey)));
+  const C0 = V.P(0, 0, 0);
+  items.push({ d: B.d + 0.04, draw: ctx => {
+    ctx.strokeStyle = C.rose; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(C0.x, C0.y, 6, 0, 7); ctx.fill();
+  } });
+  V.paint(ctx, items);
+});
+Kit.orbit('#c1', s1, () => v1.request());
+function sync1() {
+  const err = Math.abs(surf(X0 + s1.r, Y0 + s1.r) - tplane(X0 + s1.r, Y0 + s1.r));
+  ro1.set('r', s1.r); ro1.set('err', fmt(err, 4)); ro1.set('rel', `${fmt(err / s1.r * 100, 1)}%`);
+  v1.request();
+}
+sync1();
+
+/* ---------- ② 两根龙骨 → 无穷条方向切线 = 切平面 ---------- */
+const s2 = { az: -0.72, el: 0.48, stage: -1, e: 1 };
+const v2 = Kit.canvas('#c2', (ctx, w, h) => {
+  const V = Kit.view3d(w, h, s2), zn = z => -1.1 + z * 0.65;
+  V.floor(ctx, -1.1).axes(ctx, -1.1);
+  const items = V.surface(surf, { zmap: zn, color: (z, a) => heat(z / 3.6, a * 0.45) });
+  const P0 = V.P(X0, Y0, zn(Z0)), L = 0.95;
+  const ray = (ang, col, wLine = 2.8) => {
+    const dx = Math.cos(ang) * L * s2.e, dy = Math.sin(ang) * L * s2.e;
+    const A = V.P(X0 - dx, Y0 - dy, zn(tplane(X0 - dx, Y0 - dy))), B = V.P(X0 + dx, Y0 + dy, zn(tplane(X0 + dx, Y0 + dy)));
+    items.push({ d: (A.d + B.d) / 2 + 0.03, draw: ctx => { ctx.strokeStyle = col; ctx.lineWidth = wLine; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); } });
+  };
+  if (s2.stage >= 0) ray(0, C.blue, 3.2);
+  if (s2.stage >= 1) ray(Math.PI / 2, C.violet, 3.2);
+  if (s2.stage >= 2) ray(Math.PI / 4, C.green, 2.8);
+  if (s2.stage >= 3) { for (let k = 0; k < 12; k++) ray(k * Math.PI / 12, 'rgba(245,158,11,.75)', 1.6); }
+  if (s2.stage === 4) {
+    const N = 10, d = 2 * L / N;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = X0 - L + i * d, y = Y0 - L + j * d;
+      const q = [[x, y], [x + d, y], [x + d, y + d], [x, y + d]].map(([a, b]) => V.P(a, b, zn(tplane(a, b))));
+      items.push({ d: (q[0].d + q[1].d + q[2].d + q[3].d) / 4 + 0.01, draw: ctx => {
+        ctx.beginPath(); q.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+        ctx.fillStyle = `rgba(245,158,11,${0.42 * s2.e})`; ctx.fill(); ctx.strokeStyle = 'rgba(245,158,11,.55)'; ctx.stroke();
+      } });
+    }
+  }
+  items.push({ d: P0.d + 0.06, draw: ctx => { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(P0.x, P0.y, 6, 0, 7); ctx.fill(); } });
+  V.paint(ctx, items);
+});
+Kit.orbit('#c2', s2, () => v2.request());
+function anim2() { s2.e = 0; Kit.tween(450, e => { s2.e = e; v2.request(); }); }
+Kit.stepper('#p2', {
+  intro: `在切点 (${X0}, ${Y0}) 处，高度 f = ${fmt(Z0)}，∂f/∂x = ${fmt(GX)}，∂f/∂y = ${fmt(GY)}。`,
+  steps: [
+    { label: '第 1 条切线 (x方向)', run: () => { s2.stage = 0; anim2(); return `<b>x 方向切线（蓝）</b>：斜率 ∂f/∂x = <b class="hl-blue">${fmt(GX)}</b>，x 每走 Δx，高度加 ${fmt(GX)}·Δx。`; } },
+    { label: '第 2 条切线 (y方向)', run: () => { s2.stage = 1; anim2(); return `<b>y 方向切线（紫）</b>：斜率 ∂f/∂y = <b class="hl-violet">${fmt(GY)}</b>，两条相交直线在空间中已经定死了一块平面！`; } },
+    { label: '第 3 条斜向切线', run: () => { s2.stage = 2; anim2(); return '<b>45° 方向切线（绿）</b>：斜向走 (Δx, Δy)，高度变化就是两项直接相加 ∂f/∂x·Δx + ∂f/∂y·Δy，正好躺在同一块平面上！'; } },
+    { label: '12 个方向的切线束', run: () => { s2.stage = 3; anim2(); return '<b>12 个方向</b>：不管朝哪个角度切开光滑曲面，切线全部共面，编成一把平展的扇骨。'; } },
+    { label: '连成完整切平面', run: () => { s2.stage = 4; anim2(); return '<b>所有方向切线合体</b>：无数条过切点的切线无缝铺成这块橙色平板——就是切平面。'; } }
+  ],
+  onReset: () => { s2.stage = -1; v2.request(); }
+});
+
+/* ---------- ③ 移动切点实验台 ---------- */
+const MODELS = [
+  { name: '碗 x² + y²', f: (x, y) => 0.45 * (x * x + y * y), sc: 0.65, z0: -1.1 },
+  { name: '山峰 3·e^−(x²+y²)', f: (x, y) => 3 * Math.exp(-0.6 * (x * x + y * y)), sc: 0.72, z0: -1.0 },
+  { name: '马鞍 x² − y²', f: (x, y) => 0.45 * (x * x - y * y), sc: 0.7, z0: 0 }
+];
+const s3 = { m: 0, az: -0.7, el: 0.48, x: 1.0, y: 0.8 };
+let P3b = null;
+const v3 = Kit.canvas('#c3', (ctx, w, h) => {
+  const M = MODELS[s3.m], V = Kit.view3d(w, h, s3), zn = z => M.z0 + z * M.sc;
+  V.floor(ctx, M.z0).axes(ctx, M.z0);
+  const items = V.surface(M.f, { zmap: zn, color: (z, a) => heat((zn(z) + 1.3) / 2.6, a * 0.62) });
+  const z0 = M.f(s3.x, s3.y), gx = Kit.math.dx(M.f, s3.x, s3.y), gy = Kit.math.dy(M.f, s3.x, s3.y);
+  const tp = (x, y) => z0 + gx * (x - s3.x) + gy * (y - s3.y);
+  const L = 0.75, q = [[s3.x - L, s3.y - L], [s3.x + L, s3.y - L], [s3.x + L, s3.y + L], [s3.x - L, s3.y + L]].map(([a, b]) => V.P(a, b, zn(tp(a, b))));
+  const flat = Math.hypot(gx, gy) < 0.06;
+  items.push({ d: (q[0].d + q[1].d + q[2].d + q[3].d) / 4 + 0.02, draw: ctx => {
+    ctx.beginPath(); q.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+    ctx.fillStyle = flat ? 'rgba(16,185,129,.42)' : 'rgba(245,158,11,.36)'; ctx.fill();
+    ctx.strokeStyle = flat ? C.green : C.amber; ctx.lineWidth = 2; ctx.stroke();
+  } });
+  const P0 = V.P(s3.x, s3.y, zn(z0));
+  items.push({ d: P0.d + 0.05, draw: ctx => { ctx.fillStyle = flat ? C.green : C.amber; ctx.beginPath(); ctx.arc(P0.x, P0.y, 6, 0, 7); ctx.fill(); } });
+  V.paint(ctx, items);
+});
+Kit.orbit('#c3', s3, () => v3.request());
+
+const v3b = Kit.canvas('#c3b', (ctx, w, h) => {
+  P3b = Kit.plane(w, h, { x: [-1.8, 1.8], y: [-1.8, 1.8], equal: true }).grid(ctx, 0.45).axes(ctx);
+  const M = MODELS[s3.m], gx = Kit.math.dx(M.f, s3.x, s3.y), gy = Kit.math.dy(M.f, s3.x, s3.y), flat = Math.hypot(gx, gy) < 0.06;
+  if (!flat) P3b.arrow(ctx, s3.x, s3.y, s3.x + gx * 0.45, s3.y + gy * 0.45, { color: C.amber, width: 2.4 });
+  P3b.dot(ctx, s3.x, s3.y, { r: 8, color: flat ? C.green : C.amber, ring: true, label: flat ? '水平切面！∇f=(0,0)' : `(${fmt(s3.x)}, ${fmt(s3.y)})` });
+});
+Kit.drag('#c3b', {
+  handles: () => P3b ? [{ id: 'p', x: P3b.X(s3.x), y: P3b.Y(s3.y), r: 9 }] : [],
+  onEmpty: (px, py) => { s3.x = clamp(Math.round(P3b.ix(px) * 10) / 10, -1.5, 1.5); s3.y = clamp(Math.round(P3b.iy(py) * 10) / 10, -1.5, 1.5); sync3(); },
+  onMove: (id, px, py) => { s3.x = clamp(Math.round(P3b.ix(px) * 10) / 10, -1.5, 1.5); s3.y = clamp(Math.round(P3b.iy(py) * 10) / 10, -1.5, 1.5); sync3(); }
+});
+Kit.buttons('#p3', [
+  ...MODELS.map((m, i) => ({ label: m.name, onClick: () => { s3.m = i; sync3(); } })),
+  { label: '跳到原点 (0, 0)', onClick: () => { s3.x = 0; s3.y = 0; sync3(); } }
+], { toggle: false });
+const ro3 = Kit.readout('#p3', [
+  { id: 'fx', label: '∂f/∂x', color: 'blue' },
+  { id: 'fy', label: '∂f/∂y', color: 'violet' },
+  { id: 'st', label: '切平面状态', color: 'green' }
+]);
+function sync3() {
+  const M = MODELS[s3.m], gx = Kit.math.dx(M.f, s3.x, s3.y), gy = Kit.math.dy(M.f, s3.x, s3.y);
+  ro3.set('fx', gx); ro3.set('fy', gy);
+  ro3.set('st', Math.hypot(gx, gy) < 0.06 ? '完全水平（变绿）' : '倾斜');
+  v3.request(); v3b.request();
+}
+sync3();
+
+/* ---------- 通关检验 ---------- */
+Kit.quiz('#quiz', { questions: [
+  { q: '已知 f(1, 2) = 5，且在 (1, 2) 处 ∂f/∂x = 3，∂f/∂y = −2。用切平面估计 f(1.1, 1.9) 大约是多少？', options: ['5.1', '5.5', '4.9', '5.3'], answer: 1, explain: 'Δx = +0.1，Δy = −0.1，近似值 ≈ 5 + 3×(0.1) + (−2)×(−0.1) = 5 + 0.3 + 0.2 = 5.5。', hint: '代入 f(x₀,y₀) + fx·Δx + fy·Δy，注意 Δy = −0.1 是负数。' },
+  { q: '曲面上某一点的切平面完全水平（平行于地面），意味着这一点的梯度 ∇f 等于什么？', options: ['(1, 1)', '(0, 0)', '无穷大'], answer: 1, explain: '水平意味着 x 和 y 两个方向的倾斜率都是 0，即 ∂f/∂x = 0 且 ∂f/∂y = 0。', hint: '平板不往东翘也不往北翘，两个斜率各是多少？' },
+  { q: '回顾第 4 章：如果你站在切平面上，朝哪个水平方向走，平板上升得最陡？', options: ['沿着梯度 ∇f = (∂f/∂x, ∂f/∂y) 的方向', '与梯度垂直的方向', '沿着 x 轴'], answer: 0, explain: '切平面正是曲面局部倾斜的忠实复刻，它在水平面上的最陡上升方向同样是梯度 ∇f。', hint: '切平面保留了曲面在这一点的全部一阶斜率。' },
+  { q: '在实验台 ③ 中把切点移到马鞍面 x² − y² 的原点 (0, 0)，切平面虽然完全水平，但它和曲面的位置关系是怎样的？', options: ['曲面全部在切平面上方', '曲面全部在切平面下方', '切平面穿透曲面：东西两侧往上翘，南北两侧往下掉'], answer: 2, explain: '在鞍点处，水平切平面像夹心一样穿过曲面——这就是下一章的主角！', hint: '点一下实验台 ③ 的「马鞍」和「跳到原点」转一圈看看。' }
+] });
+</script>
+</body>
+</html>

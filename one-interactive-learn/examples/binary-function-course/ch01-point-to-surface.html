@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两个输入，一个高度</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+.machine{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.machine .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:center;min-width:72px}
+.machine .box b{display:block;font-size:22px}
+.machine .f{border-color:var(--blue);color:var(--blue)}
+.machine .arrow{color:var(--mute);font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="tag">第 1 章</div>
+    <h1>两个输入，一个高度</h1>
+    <p>机器 f(x, y) = x² + y² 收下两个数，吐出一个数。把地面上每一个位置都喂给它，再把结果当成高度立起来，会长出什么形状？</p>
+  </header>
+
+  <section class="card">
+    <h2>① 一台吃两个数的机器</h2>
+    <p class="lead">先押一个答案，再拖动地面上的橙点，看机器每次吐出的高度。</p>
+    <div class="lab">
+      <canvas id="c1" class="square"></canvas>
+      <div class="side" id="p1"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 从 1 个点到无穷个点</h2>
+    <p class="lead">按顺序点开。前三个点逐个算清楚，之后不再一个个算。拖动画面可以旋转。</p>
+    <div class="lab">
+      <canvas id="c2" class="tall"></canvas>
+      <div class="side" id="p2"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ 换几台机器</h2>
+    <p class="lead">同样的规则，换一个公式，曲面就换一个形状。在右边的地图上移动鼠标，左边会在对应位置插一根旗杆。</p>
+    <div class="lab">
+      <canvas id="c3" class="tall"></canvas>
+      <div class="side" id="p3">
+        <canvas id="c4" class="square"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>④ 收束</h2>
+    <div class="formula num"><span class="hl-amber">z</span> = f(<span class="hl-blue">x</span>, <span class="hl-blue">y</span>)</div>
+    <p>这就是<b>二元函数</b>：两个输入 <span class="hl-blue">x、y</span> 决定地面上的位置，一个输出 <span class="hl-amber">z</span> 决定那里的高度。</p>
+    <ul class="take">
+      <li>每一对 (x, y) 只对应<b>唯一</b>一个 z——一个位置只有一个高度。</li>
+      <li>一个输入是一根柱子；三根看出规律，几十根勾出轮廓，无穷多根连成曲面。</li>
+      <li>这张曲面就是函数的<b>图像</b>。公式变了，地形就变了。</li>
+    </ul>
+    <p class="mute">下一章的问题：如果沿着曲面上同一个高度走一圈，脚下会画出什么形状？</p>
+  </section>
+
+  <section class="card">
+    <h2>通关检验</h2>
+    <p class="lead">全部答对，本章通关。</p>
+    <div id="quiz"></div>
+  </section>
+
+  <div id="kit-foot"></div>
+</div>
+<script src="course.js"></script>
+<script src="kit.js"></script>
+<script>
+Kit.chapter('ch01');
+const { fmt, C, heat } = Kit;
+const pp = v => v < 0 ? `(${fmt(v)})` : fmt(v);
+
+const FN = {
+  bowl:   { name: 'x² + y²',           shape: '碗',   f: (x, y) => x * x + y * y,                       e: (x, y) => `${pp(x)}² + ${pp(y)}²` },
+  saddle: { name: 'x² − y²',           shape: '马鞍', f: (x, y) => x * x - y * y,                       e: (x, y) => `${pp(x)}² − ${pp(y)}²` },
+  hill:   { name: '4·e^−(x²+y²)',      shape: '山峰', f: (x, y) => 4 * Math.exp(-(x * x + y * y)),       e: (x, y) => `4·e^−(${pp(x)}² + ${pp(y)}²)` },
+  wave:   { name: '2·sin1.5x·cos1.5y', shape: '波浪', f: (x, y) => 2 * Math.sin(1.5 * x) * Math.cos(1.5 * y), e: (x, y) => `2·sin(${fmt(1.5 * x)})·cos(${fmt(1.5 * y)})` }
+};
+function zrange(f) { let lo = Infinity, hi = -Infinity; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) { const z = f(-2 + i * .1, -2 + j * .1); lo = Math.min(lo, z); hi = Math.max(hi, z); } return [lo, hi]; }
+function scaler(f) { const [lo, hi] = zrange(f); return { lo, hi, zn: z => -1.3 + (z - lo) / (hi - lo || 1) * 2.6, t: z => (z - lo) / (hi - lo || 1) }; }
+function stem(V, ctx, x, y, z, sc, o = {}) {
+  const z0 = sc.zn(Kit.clamp(0, sc.lo, sc.hi)), top = z0 + (sc.zn(z) - z0) * (o.grow ?? 1), A = V.P(x, y, z0), B = V.P(x, y, top), c = o.color || heat(sc.t(z));
+  return { d: B.d + .001, draw: ctx => {
+    ctx.strokeStyle = c; ctx.lineWidth = o.big ? 3 : 2; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.fillStyle = 'rgba(148,163,184,.5)'; ctx.beginPath(); ctx.arc(A.x, A.y, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(B.x, B.y, o.big ? 6 : 3.5, 0, 7); ctx.fill();
+    if (o.label) { ctx.fillStyle = C.text; ctx.font = '12px ui-monospace,monospace'; ctx.fillText(o.label, B.x + 9, B.y - 6); }
+  } };
+}
+
+/* ---------- ① 机器 ---------- */
+const s1 = { x: 1, y: 0 };
+const mach = Kit.el('div', { class: 'machine' });
+Kit.predict('#p1', {
+  q: '给地面每个位置 (x, y) 立一根高 x² + y² 的柱子，柱顶会连成什么形状？',
+  options: ['平板', '碗', '山峰', '波浪'], answer: 1,
+  explain: '离原点越远，x² + y² 越大，四周高、中间低——像一只碗。下面亲手一根根立起来验证。'
+});
+document.querySelector('#p1').append(mach);
+const ro1 = Kit.readout('#p1', [{ id: 'x', label: 'x', color: 'blue' }, { id: 'y', label: 'y', color: 'blue' }, { id: 'z', label: 'z = x² + y²', color: 'amber' }]);
+const eq1 = Kit.el('div', { class: 'formula num' }); document.querySelector('#p1').append(eq1);
+function syncMachine() {
+  const z = FN.bowl.f(s1.x, s1.y);
+  mach.innerHTML = `<div class="box">x<b class="num">${fmt(s1.x)}</b></div><div class="box">y<b class="num">${fmt(s1.y)}</b></div><div class="arrow">→</div><div class="box f">f</div><div class="arrow">→</div><div class="box">z<b class="num hl-amber">${fmt(z)}</b></div>`;
+  ro1.set('x', s1.x); ro1.set('y', s1.y); ro1.set('z', z);
+  eq1.innerHTML = `f(${fmt(s1.x)}, ${fmt(s1.y)}) = ${FN.bowl.e(s1.x, s1.y)} = <span class="hl-amber">${fmt(z)}</span>`;
+}
+let P1 = null;
+const v1 = Kit.canvas('#c1', (ctx, w, h) => {
+  P1 = Kit.plane(w, h, { x: [-2.2, 2.2], y: [-2.2, 2.2] }).grid(ctx, .5).axes(ctx);
+  ctx.strokeStyle = 'rgba(245,158,11,.35)'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(P1.X(s1.x), P1.Y(0)); ctx.lineTo(P1.X(s1.x), P1.Y(s1.y)); ctx.lineTo(P1.X(0), P1.Y(s1.y)); ctx.stroke(); ctx.setLineDash([]);
+  P1.dot(ctx, s1.x, s1.y, { r: 8, ring: true, label: `(${fmt(s1.x)}, ${fmt(s1.y)}) → ${fmt(FN.bowl.f(s1.x, s1.y))}` });
+});
+Kit.drag('#c1', {
+  handles: () => P1 ? [{ id: 'p', x: P1.X(s1.x), y: P1.Y(s1.y), r: 8 }] : [],
+  onMove: (id, px, py) => { s1.x = Math.round(Kit.clamp(P1.ix(px), -2, 2) * 10) / 10; s1.y = Math.round(Kit.clamp(P1.iy(py), -2, 2) * 10) / 10; syncMachine(); v1.request(); }
+});
+syncMachine();
+
+/* ---------- ② 1 → 2 → 3 → 很多 → ∞ ---------- */
+const SEQ = [[1, 0], [1, 1], [0, -1.5]];
+const MANY = (() => { const r = Kit.rng(7), a = []; for (let i = 0; i < 55; i++) a.push([Math.round((r() * 4 - 2) * 10) / 10, Math.round((r() * 4 - 2) * 10) / 10]); return a; })();
+const s2 = { az: -0.75, el: 0.5, stage: -1, grow: 1 }, sc2 = scaler(FN.bowl.f);
+const v2 = Kit.canvas('#c2', (ctx, w, h) => {
+  const V = Kit.view3d(w, h, s2), z0 = sc2.zn(0), f = FN.bowl.f;
+  V.floor(ctx, z0).axes(ctx, z0);
+  let items = [];
+  if (s2.stage === 4) items = V.surface(f, { zmap: z => z0 + (sc2.zn(z) - z0) * s2.grow, color: (z, a) => heat(sc2.t(z), a * (0.3 + 0.7 * s2.grow)) });
+  const pts = s2.stage < 0 ? [] : s2.stage < 3 ? SEQ.slice(0, s2.stage + 1) : SEQ.concat(MANY);
+  pts.forEach(([x, y], i) => {
+    const fresh = (s2.stage < 3 && i === s2.stage) || (s2.stage === 3 && i >= 3), big = i < 3;
+    items.push(stem(V, ctx, x, y, f(x, y), sc2, { grow: fresh ? s2.grow : 1, big, label: big ? `(${fmt(x)}, ${fmt(y)}) → ${fmt(f(x, y))}` : '' }));
+  });
+  V.paint(ctx, items);
+});
+Kit.orbit('#c2', s2, () => v2.request());
+const tb = Kit.el('table', { class: 'kt' });
+function grow() { s2.grow = 0; Kit.tween(700, e => { s2.grow = e; v2.request(); }); }
+function rows() {
+  const f = FN.bowl, r = ['<tr><th>#</th><th>(x, y)</th><th>代入</th><th>z</th></tr>'];
+  SEQ.slice(0, Math.min(s2.stage + 1, 3)).forEach(([x, y], i) => r.push(`<tr><td>${i + 1}</td><td class="num">(${fmt(x)}, ${fmt(y)})</td><td class="num">${f.e(x, y)}</td><td class="num hl-amber">${fmt(f.f(x, y))}</td></tr>`));
+  if (s2.stage >= 3) r.push('<tr><td>…</td><td colspan="3" class="mute">再立 55 根，规则不变</td></tr>');
+  if (s2.stage >= 4) r.push('<tr><td>∞</td><td colspan="3" class="mute">地面每个位置都有一根</td></tr>');
+  tb.innerHTML = r.join('');
+}
+const pointStep = i => () => {
+  s2.stage = i; grow(); rows();
+  const [x, y] = SEQ[i], z = FN.bowl.f(x, y);
+  return `<b>第 ${i + 1} 个点</b>：输入 (${fmt(x)}, ${fmt(y)})，代入 ${FN.bowl.e(x, y)} = <b class="hl-amber">${fmt(z)}</b>，在地面 (${fmt(x)}, ${fmt(y)}) 正上方立一根高 ${fmt(z)} 的柱子。` +
+    (i === 2 ? '<br>三个点做法完全一样：换位置 → 代入 → 得高度。规律已经清楚。' : '');
+};
+Kit.stepper('#p2', {
+  intro: '点「第 1 个点」开始。',
+  steps: [
+    { label: '第 1 个点', run: pointStep(0) },
+    { label: '第 2 个点', run: pointStep(1) },
+    { label: '第 3 个点', run: pointStep(2) },
+    { label: '55 个点', run: () => { s2.stage = 3; grow(); rows(); return '<b>55 个点</b>：同样的规则一口气做 55 次，柱顶已经勾出一只碗的轮廓。'; } },
+    { label: '无穷多个点', run: () => { s2.stage = 4; grow(); rows(); return '<b>无穷多个点</b>：地面每个位置都立柱子，柱顶无缝连成一张曲面。这张碗形曲面就是 z = x² + y² 的图像。'; } }
+  ],
+  onReset: () => { s2.stage = -1; rows(); v2.request(); }
+});
+document.querySelector('#p2').append(tb); rows();
+
+/* ---------- ③ 换几台机器 ---------- */
+const s3 = { az: -0.75, el: 0.55, fn: 'saddle', hover: null };
+let sc3 = scaler(FN[s3.fn].f), P4 = null;
+const v3 = Kit.canvas('#c3', (ctx, w, h) => {
+  const V = Kit.view3d(w, h, s3), F = FN[s3.fn], z0 = sc3.zn(Kit.clamp(0, sc3.lo, sc3.hi));
+  V.floor(ctx, z0).axes(ctx, z0);
+  const items = V.surface(F.f, { zmap: sc3.zn, color: (z, a) => heat(sc3.t(z), a) });
+  if (s3.hover) { const [x, y] = s3.hover; items.push(stem(V, ctx, x, y, F.f(x, y), sc3, { color: C.amber, big: true, label: `(${fmt(x)}, ${fmt(y)}) → ${fmt(F.f(x, y))}` })); }
+  V.paint(ctx, items);
+});
+Kit.orbit('#c3', s3, () => v3.request());
+const v4 = Kit.canvas('#c4', (ctx, w, h) => {
+  const F = FN[s3.fn]; P4 = Kit.plane(w, h, { x: [-2, 2], y: [-2, 2], pad: 16 });
+  const N = 40, d = 4 / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = -2 + (i + .5) * d, y = -2 + (j + .5) * d; ctx.fillStyle = heat(sc3.t(F.f(x, y)), .8); ctx.fillRect(P4.X(x - d / 2), P4.Y(y + d / 2), P4.X(d) - P4.X(0) + 1, P4.Y(0) - P4.Y(d) + 1); }
+  P4.axes(ctx, { ticks: false });
+  if (s3.hover) P4.dot(ctx, s3.hover[0], s3.hover[1], { r: 5, ring: true });
+});
+const c4 = document.querySelector('#c4'); c4.style.cursor = 'crosshair';
+c4.addEventListener('pointermove', e => { if (!P4) return; const r = c4.getBoundingClientRect(); const x = P4.ix(e.clientX - r.left), y = P4.iy(e.clientY - r.top); s3.hover = Math.abs(x) <= 2 && Math.abs(y) <= 2 ? [Math.round(x * 10) / 10, Math.round(y * 10) / 10] : null; sync3(); });
+c4.addEventListener('pointerleave', () => { s3.hover = null; sync3(); });
+const ro3 = Kit.readout('#p3', [{ id: 'f', label: '公式' }, { id: 'z', label: '旗杆高度 z', color: 'amber' }, { id: 'lo', label: '最低' }, { id: 'hi', label: '最高' }]);
+const keys = Object.keys(FN);
+Kit.buttons('#p3', keys.map(k => ({ label: FN[k].shape, onClick: () => { s3.fn = k; sc3 = scaler(FN[k].f); sync3(); } })), { toggle: true, active: keys.indexOf(s3.fn) });
+function sync3() {
+  const F = FN[s3.fn]; ro3.set('f', F.name); ro3.set('lo', sc3.lo); ro3.set('hi', sc3.hi); ro3.set('z', s3.hover ? F.f(...s3.hover) : '—');
+  v3.request(); v4.request();
+}
+sync3();
+
+/* ---------- 通关检验 ---------- */
+Kit.quiz('#quiz', { questions: [
+  { q: 'f(x, y) = x² + y²，输入 (−2, 1)，输出是多少？', options: ['−3', '3', '5', '−5'], answer: 2, explain: '(−2)² + 1² = 4 + 1 = 5，负号平方后消失。', hint: '先把 −2 平方。' },
+  { q: '有人说：「点 (1, 2) 在这张曲面上既有高度 3，又有高度 7。」这可能是二元函数吗？', options: ['可能', '不可能'], answer: 1, explain: '函数要求一个输入只对应一个输出，一个位置只能有一个高度。', hint: '回想「唯一」这个词。' },
+  { q: 'z = x² − y² 的图像里，沿 x 轴（y = 0）走，高度怎么变？', options: ['先升后降', '先降后升，中间最低', '一直不变'], answer: 1, explain: 'y = 0 时 z = x²，中间 0、两边升高；沿 y 轴则相反——这就是马鞍。', hint: '把 y = 0 代进去，只剩 x 的函数。' },
+  { q: '对于山峰函数 f(x, y) = 4·e^−(x²+y²)，当点 (x, y) 离原点越来越远时，高度 z 会怎样？', options: ['越来越高，趋向无穷', '越来越接近 0，但始终大于 0', '变成负数，一直往下掉'], answer: 1, explain: 'x² + y² 越大，e^−(x²+y²) 越接近 0 但永远为正，所以山脚无限贴近地面却不会穿到地下。', hint: '想想 e 的负大数次方是多少。' }
+] });
+</script>
+</body>
+</html>
