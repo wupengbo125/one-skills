@@ -10,7 +10,7 @@ Default to Chinese. Aim for something a real person might use as a screen name f
 1. Find one moment in the product's daily life. What does the person hope for, actually do, or quietly admit? If the product's purpose is unknown, ask for one typical use. If choosing from a shortlist, work within it.
 2. Try distinct voices privately. These are taste references, not fill-in-the-blank formulas:
    - 即将有钱、暴富中: report a wish as a current status.
-   - 原则上盈利: let a formal qualifier quietly undermine a confident claim.
+   - 理论上盈利: let a formal qualifier quietly undermine a confident claim.
    - 空头怪: turn insider vocabulary into a character.
    - 先赚个早饭: shrink a grand ambition to a concrete everyday win.
 3. Transfer the observation, not the suffix. For learning, recognize a familiar exam question (这题见过); for a wooden-fish app, make up for a recent lapse (补敲两下); for a host that houses apps, sound like a landlord (还有空房). Invent fresh scenes for new requests.
