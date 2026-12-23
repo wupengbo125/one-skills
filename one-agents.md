@@ -19,6 +19,6 @@ updated: 2026-12-18 15:16
 ## 关键词路由
 github 仓库位置 ~/onespace/github
 技能仓库：one-skills
-股票项目：tea-egg
+量化系统（财神到）：quanttt
 环境配置：dotfiles
 笔记本：zhiwu-notes（平时不预加载，按需查）｜小本本：AI 技术手册/小本本.md（记非公有经验与偏好，用到后热度+1并推送；AI不删条目）
