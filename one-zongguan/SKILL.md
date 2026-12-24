@@ -32,7 +32,7 @@ disable-model-invocation: true
    - **UI/UX 界面与视觉设计** -> `ui-ux-pro-max`
    - **交互式系统学习教程** -> `one-learn`
    - **应用推广宣传视频** -> `one-promo-video`
-   - **读写笔记本 / 记小本本** -> `one-zhiwu-notes` / `one-xiaobenben`
+   - **读写笔记本 / 记小本本** -> `one-xiaobenben`
    - **提交并推送 GitHub** -> `git-push`
    - 其余专项技能（如 `grill-me`、`reflect`、`arena`、`swarm`）仅在命中具体场景时按目录单抽。
 

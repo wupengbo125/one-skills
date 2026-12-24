@@ -12,5 +12,6 @@
 - one-plan：与 `one-agents.md` 宪法重复，且 Agent 原生已具备 Plan 能力
 - one-implement：最小改动与等号自查已可由模型默认完成，无需独立 skill
 - one-code-review：基础 4 条坏味道属于模型默认审查能力，细则已内联至 `one-implement-subagent`
+- one-zhiwu-notes：纸坞笔记本入口，已合并入 `one-xiaobenben`
 
 `install.sh` 只扫描仓库根目录，不会安装本目录下的技能。
