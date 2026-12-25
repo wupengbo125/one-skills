@@ -10,9 +10,9 @@ disable-model-invocation: true
 
 ## 凭证
 
-- 地址读取顺序: 环境变量 `PIXELBLOOM_API_URL`，其次 `~/.config/pixelbloom/api_url`
+- 地址读取顺序: 环境变量 `PIXELBLOOM_API_URL`（生产环境已写入 `dotfiles/rc/bash/exports`），其次 `~/.config/pixelbloom/api_url`，默认 `https://pb-wupengbo.pages.dev`（Cloudflare Pages 反代，HTTPS 直通本机工作台；切备用环境可用请求头 `X-PB-Env: alt` 或路径 `/alt/...`）
 - 令牌读取顺序: 环境变量 `PIXELBLOOM_API_TOKEN`，其次 `~/.config/pixelbloom/api_token`
-- 缺任一项时直接请用户提供，不要猜地址，也不要把令牌写进仓库或技能文件
+- 缺令牌时直接请用户提供，不要编造，也不要把令牌写进仓库或技能文件
 
 ## 核心流程
 
