@@ -10,13 +10,16 @@ disable-model-invocation: true
 
 ## 连接与鉴权
 
-- 服务地址：优先读环境变量 `QUANTTT_URL`，其次读 `~/.config/quanttt/url`（如 `http://127.0.0.1:8765`）
-- API 令牌：优先读环境变量 `QUANTTT_API_TOKEN`，其次读 `~/.config/quanttt/token`（在工作台「设置 -> API 令牌」生成）
-- 本机若缺地址或令牌，直接向用户索取，不要编造，也不要写入技能或代码仓库
+- 默认生产环境（一直在线）：`http://210.16.182.140:8888`（FRP 固定地址）
+- 多环境切换：同一台 FRP（`210.16.182.140`）可通过不同端口连到多台服务器；未指定环境时默认用生产环境 `http://210.16.182.140:8888`，若需切换环境可由环境变量 `QUANTTT_URL` 或 `~/.config/quanttt/envs.json` 指定
+- API 令牌：优先读环境变量 `QUANTTT_API_TOKEN`，其次读 `~/.config/quanttt/token`（多台服务器可在工作台「设置 -> API 令牌」保存同一个自定义令牌以统一复用）
+- 本机若缺令牌，直接向用户索取，不要编造，也不要把明文令牌写进技能或代码仓库
 - 所有业务接口统一使用 `POST` + `Content-Type: application/json` + `Authorization: Bearer <TOKEN>`
 - 成功返回 HTTP `200` 与原始 JSON 数据；失败返回 `4xx/5xx` 与 JSON 字符串错误信息
 
 ```bash
+QUANTTT_URL="${QUANTTT_URL:-http://210.16.182.140:8888}"
+QUANTTT_API_TOKEN="${QUANTTT_API_TOKEN:-$(cat ~/.config/quanttt/token 2>/dev/null)}"
 curl -sS -X POST "$QUANTTT_URL/api/today" \
   -H "Authorization: Bearer $QUANTTT_API_TOKEN" \
   -H "Content-Type: application/json" \
