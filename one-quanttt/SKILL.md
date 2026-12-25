@@ -10,15 +10,15 @@ disable-model-invocation: true
 
 ## 连接与鉴权
 
-- 默认生产环境（一直在线）：`http://210.16.182.140:8888`（FRP 固定地址）
-- 多环境切换：同一台 FRP（`210.16.182.140`）可通过不同端口连到多台服务器；未指定环境时默认用生产环境 `http://210.16.182.140:8888`，若需切换环境可由环境变量 `QUANTTT_URL` 或 `~/.config/quanttt/envs.json` 指定
+- 默认生产环境（一直在线）：`https://quanttt-wupengbo.pages.dev`（Cloudflare Pages 反代，HTTPS 直通本机工作台，云端与本地均可访问）；国内直连备选：`http://210.16.182.140:8888`（FRP 固定地址，仅国内可达）
+- 多环境切换：未指定环境时默认用 `https://quanttt-wupengbo.pages.dev`；切备用环境可通过请求头 `X-Quanttt-Env: alt` 或路径 `/alt/...`（需在 Pages 配 `UPSTREAM_ALT` 或 KV `upstream_alt`），也可由环境变量 `QUANTTT_URL` 或 `~/.config/quanttt/envs.json` 指定
 - API 令牌：优先读环境变量 `QUANTTT_API_TOKEN`，其次读 `~/.config/quanttt/token`（多台服务器可在工作台「设置 -> API 令牌」保存同一个自定义令牌以统一复用）
 - 本机若缺令牌，直接向用户索取，不要编造，也不要把明文令牌写进技能或代码仓库
 - 所有业务接口统一使用 `POST` + `Content-Type: application/json` + `Authorization: Bearer <TOKEN>`
 - 成功返回 HTTP `200` 与原始 JSON 数据；失败返回 `4xx/5xx` 与 JSON 字符串错误信息
 
 ```bash
-QUANTTT_URL="${QUANTTT_URL:-http://210.16.182.140:8888}"
+QUANTTT_URL="${QUANTTT_URL:-https://quanttt-wupengbo.pages.dev}"
 QUANTTT_API_TOKEN="${QUANTTT_API_TOKEN:-$(cat ~/.config/quanttt/token 2>/dev/null)}"
 curl -sS -X POST "$QUANTTT_URL/api/today" \
   -H "Authorization: Bearer $QUANTTT_API_TOKEN" \
