@@ -10,9 +10,10 @@ disable-model-invocation: true
 
 ## 连接与鉴权
 
-- 默认生产环境（一直在线）：`https://quanttt-wupengbo.pages.dev`（Cloudflare Pages 反代，HTTPS 直通本机工作台，云端与本地均可访问）
-- 多环境切换：未指定环境时默认用 `https://quanttt-wupengbo.pages.dev`；切备用环境可通过请求头 `X-Quanttt-Env: alt` 或路径 `/alt/...`（需在 Pages 配 `UPSTREAM_ALT` 或 KV `upstream_alt`），也可由环境变量 `QUANTTT_URL` 或 `~/.config/quanttt/envs.json` 指定
-- API 令牌：优先读环境变量 `QUANTTT_API_TOKEN`（生产环境已写入 `dotfiles/rc/bash/exports`；未来测试环境命名为 `QUANTTT_API_TOKEN_DEV`），其次读 `~/.config/quanttt/token`（多台服务器可在工作台「设置 -> API 令牌」保存同一个自定义令牌以统一复用）
+- 生产环境（默认，一直在线）：`https://quanttt-wupengbo.pages.dev`（环境变量 `QUANTTT_URL` + `QUANTTT_API_TOKEN`，已写入 `dotfiles/rc/bash/exports`）
+- 开发环境（独立机器，仅在用户明确指定「开发环境 / dev」时使用）：`https://quanttt-dev-wupengbo.pages.dev`（环境变量 `QUANTTT_URL_DEV` + `QUANTTT_API_TOKEN_DEV`）
+- 本机/开发机一键开启云端隧道：`./q tunnel prod` / `./q tunnel dev`（状态：`./q tunnel status`）
+- API 令牌：默认读环境变量 `QUANTTT_API_TOKEN`，其次读 `~/.config/quanttt/token`；切开发环境时改用 `QUANTTT_URL_DEV` + `QUANTTT_API_TOKEN_DEV`（多台服务器也可在工作台「设置 -> API 令牌」保存同一令牌统一复用）
 - 本机若缺令牌，直接向用户索取，不要编造，也不要把明文令牌写进技能或代码仓库
 - 所有业务接口统一使用 `POST` + `Content-Type: application/json` + `Authorization: Bearer <TOKEN>`
 - 成功返回 HTTP `200` 与原始 JSON 数据；失败返回 `4xx/5xx` 与 JSON 字符串错误信息
