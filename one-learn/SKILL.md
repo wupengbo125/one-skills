@@ -1,7 +1,6 @@
 ---
 name: one-learn
-description: 从零发明、系统学习、交互教程、教程审校与改写。用于带零基础读者从现实观察提出猜想、亲手试错、验证并独立上手；支持 Mermaid 全组件大纲、离线交互网页、双读者审核与 Learn 发布。
-disable-model-invocation: true
+description: 学习平台（Learn 平台，https://learn-wupengbo.pages.dev）专属技能：把单页 HTML / 架构图 / 系统交互教程发布或管理到学习平台（支持公开与 --visibility private 私有文档），以及从零发明、系统学习、交互教程编写、审校与改写。当用户提到「学习平台」「Learn 平台」「发到学习平台」「弄成私有文档」或编写交互式教程时调用。
 ---
 # 系统学习教程（one-learn）
 
@@ -72,13 +71,15 @@ disable-model-invocation: true
 ### 4. 后续：点名钻深（螺旋式补充）
 读者看完全貌后，可随时点名对任意一个部件追问深入（例如拆解某个核心部件的底层原理或实现）。此时在原教程基础上针对该部件向下再拆一层补充文档，保持其余部分清爽，不推倒重来。
 
-### 5. 接入与发布上线（Learn 平台）
-- **唯一接入规范**：开写网页前必须先读取 `/home/spark/learn/TUTORIAL_CONTRACT.md` 并严格按其约定接入（导航、主题、离线降级等均以该文件为唯一真相源，本技能不重复抄写）。
-- **目录与发布（支持仓库内与独立目录）**：
-  - 归属某个项目的教程放在该项目 `<repo>/learn/<slug>/` 下；不属于任何代码仓的通用学科教程（如语文、数学等）可直接放在本地 `teach/<slug>/` 等任意目录。
-  - 写完或改完后，使用 Learn 平台的 CLI（需配置 `LEARN_URL` 与个人访问令牌 `LEARN_TOKEN`）通过 SHA-256 增量上传直发至 `https://learn-wupengbo.pages.dev`（访问路径 `/t/<slug>/`）：
-    - 单套发布：`node /home/spark/learn/scripts/publish.mjs push <教程目录> --slug <slug> --title "<标题>" --category <分类> --prune`
-    - 整目录批量同步：`node /home/spark/learn/scripts/publish.mjs sync-all <父目录> --category <分类>`
+### 5. 接入与发布上线（学习平台 / Learn 平台）
+- **唯一接入规范**：开写任意学习平台网页（系统教程、单页架构图或可视化文档）前，必须先读取 `/home/spark/learn/TUTORIAL_CONTRACT.md` 并严格按其约定接入（导航、深浅主题、离线降级等均以该文件为唯一真相源）。
+- **目录与发布（支持仓库内与独立目录，公开/私有均可）**：
+  - 归属某个项目的页面放在 `<repo>/learn/<slug>/` 下；通用文档可放在本地 `teach/<slug>/` 等任意目录。
+  - 发布前静默加载 `/home/spark/.learn_env`（提供 `LEARN_URL` 与 `LEARN_TOKEN`，绝不泄露明文），使用学习平台 CLI 发布至 `https://learn-wupengbo.pages.dev`（访问路径 `/t/<slug>/`）：
+    - 发布页面/教程（支持私有文档）：`node /home/spark/learn/scripts/publish.mjs publish <目录> --slug <slug> --title "<标题>" --category <分类> [--visibility private] --prune`
+    - 查看我的文档：`node /home/spark/learn/scripts/publish.mjs list`
+    - 删除文档：`node /home/spark/learn/scripts/publish.mjs delete <slug> --yes`
+    - 整目录批量同步：`node /home/spark/learn/scripts/publish.mjs migrate-all <父目录> --category <分类>`
     - 也可直接在平台网页端拖拽文件夹上传或管理增删改查。
 
 ## 表达与交互原则
