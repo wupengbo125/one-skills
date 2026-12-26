@@ -75,7 +75,7 @@ description: 学习平台（Learn 平台，https://learn-wupengbo.pages.dev）�
 - **唯一接入规范**：开写任意学习平台网页（系统教程、单页架构图或可视化文档）前，必须先读取 `/home/spark/learn/TUTORIAL_CONTRACT.md` 并严格按其约定接入（导航、深浅主题、离线降级等均以该文件为唯一真相源）。
 - **目录与发布（支持仓库内与独立目录，公开/私有均可）**：
   - 归属某个项目的页面放在 `<repo>/learn/<slug>/` 下；通用文档可放在本地 `teach/<slug>/` 等任意目录。
-  - 发布前静默加载 `/home/spark/.learn_env`（提供 `LEARN_URL` 与 `LEARN_TOKEN`，绝不泄露明文），使用学习平台 CLI 发布至 `https://learn-wupengbo.pages.dev`（访问路径 `/t/<slug>/`）：
+  - 使用学习平台 CLI（需配置 `LEARN_URL` 与 `LEARN_TOKEN`） 发布至 `https://learn-wupengbo.pages.dev`（访问路径 `/t/<slug>/`）：
     - 发布页面/教程（支持私有文档）：`node /home/spark/learn/scripts/publish.mjs publish <目录> --slug <slug> --title "<标题>" --category <分类> [--visibility private] --prune`
     - 查看我的文档：`node /home/spark/learn/scripts/publish.mjs list`
     - 删除文档：`node /home/spark/learn/scripts/publish.mjs delete <slug> --yes`
